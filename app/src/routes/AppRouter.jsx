@@ -1,8 +1,16 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { UserPortalProvider } from '../context/UserPortalContext';
 import RootLayout from '../layouts/RootLayout';
+import UserPortalLayout from '../layouts/UserPortalLayout';
 import HomePage from '../pages/HomePage';
-import PlaceholderPage from '../pages/PlaceholderPage';
 import NotFoundPage from '../pages/NotFoundPage';
+import PlaceholderPage from '../pages/PlaceholderPage';
+import ComplaintDetails from '../pages/portal/ComplaintDetails';
+import MyComplaints from '../pages/portal/MyComplaints';
+import Notifications from '../pages/portal/Notifications';
+import SubmitComplaint from '../pages/portal/SubmitComplaint';
+import UserDashboard from '../pages/portal/UserDashboard';
+import UserProfile from '../pages/portal/UserProfile';
 
 /**
  * Central application router.
@@ -57,6 +65,23 @@ export default function AppRouter() {
             />
           }
         />
+
+        {/* ResolveX User Portal Routes */}
+        <Route
+          element={
+            <UserPortalProvider>
+              <UserPortalLayout />
+            </UserPortalProvider>
+          }
+        >
+          <Route path="/dashboard" element={<UserDashboard />} />
+          <Route path="/complaints/new" element={<SubmitComplaint />} />
+          <Route path="/complaints" element={<MyComplaints />} />
+          <Route path="/complaints/:id" element={<ComplaintDetails />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/profile" element={<UserProfile />} />
+        </Route>
+
         <Route element={<RootLayout />}>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
