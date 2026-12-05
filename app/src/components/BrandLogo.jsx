@@ -2,14 +2,21 @@ import { Link } from 'react-router-dom';
 
 /**
  * Reusable ResolveX brand mark and wordmark matching the Stitch design system.
+ * Supports both `theme` and `variant` props ('light' | 'dark') across portals.
  */
-export default function BrandLogo({ to = '/', compact = false, variant = 'light', onClick }) {
+export default function BrandLogo({
+  to = '/',
+  compact = false,
+  theme,
+  variant = 'light',
+  onClick,
+}) {
   const size = compact ? 28 : 32;
-  const isDark = variant === 'dark';
+  const isDark = (theme ?? variant) === 'dark';
   const showCornerNodes = !compact || isDark;
   const cornerNodeRadius = isDark ? 2 : 2.25;
   const bgFill = isDark ? '#1E293B' : '#101827';
-  const textColor = isDark ? 'text-on-midnight-navy' : 'text-midnight-navy';
+  const textClass = isDark ? 'text-on-midnight-navy' : 'text-midnight-navy';
 
   return (
     <Link
@@ -31,7 +38,7 @@ export default function BrandLogo({ to = '/', compact = false, variant = 'light'
         )}
         <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" strokeWidth="1.5" />
       </svg>
-      <span className={`font-headline text-title-lg ${textColor} tracking-tight`}>
+      <span className={`font-headline text-title-lg tracking-tight ${textClass}`}>
         ResolveX
       </span>
     </Link>
