@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ResolveX — Less manual work. More intelligent action.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#101827',
+        'on-midnight-navy': '#F8FAFC',
+        'midnight-navy-surface': '#1E293B',
+        'on-midnight-navy-surface': '#E2E8F0',
+        'midnight-navy-muted': '#94A3B8',
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'electric-blue-hover': '#1D4ED8',
+        'electric-blue-container': '#EEF0FF',
+        'on-electric-blue-container': '#002A78',
+        'violet': '#8B5CF6',
+        'on-violet': '#0A101A',
+        'violet-strong': '#6D3BD7',
+        'on-violet-strong': '#FFFFFF',
+        'violet-container': '#F6EDFF',
+        'on-violet-container': '#3C0091',
+        'cloud-white': '#F8FAFC',
+        'on-cloud-white': '#101827',
+        'surface': '#FFFFFF',
+        'on-surface': '#101827',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#334155',
+        'slate-grey': '#64748B',
+        'on-slate-grey': '#FFFFFF',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success-green': '#16A34A',
+        'on-success-green': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning-amber': '#F59E0B',
+        'on-warning-amber': '#101827',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-cloud-white text-on-cloud-white font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 bg-surface/95 border-b border-outline">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+        <a href="#" class="flex items-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-blue rounded">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#101827"></rect>
+            <path d="M9 9L23 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"></path>
+            <path d="M23 9L9 23" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"></path>
+            <circle cx="9" cy="9" r="2.25" fill="#F8FAFC"></circle>
+            <circle cx="23" cy="9" r="2.25" fill="#F8FAFC"></circle>
+            <circle cx="9" cy="23" r="2.25" fill="#F8FAFC"></circle>
+            <circle cx="23" cy="23" r="2.25" fill="#F8FAFC"></circle>
+            <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.5"></circle>
+          </svg>
+          <span class="font-headline text-title-lg text-midnight-navy tracking-tight">ResolveX</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8" aria-label="Primary">
+          <a href="#how-it-works" class="font-label text-label-lg text-on-surface-subtle hover:text-midnight-navy transition-colors duration-state-change">How it works</a>
+          <a href="#ai-capabilities" class="font-label text-label-lg text-on-surface-subtle hover:text-midnight-navy transition-colors duration-state-change">AI capabilities</a>
+          <a href="#use-cases" class="font-label text-label-lg text-on-surface-subtle hover:text-midnight-navy transition-colors duration-state-change">Use cases</a>
+          <a href="#cta" class="font-label text-label-lg text-on-surface-subtle hover:text-midnight-navy transition-colors duration-state-change">Enterprise</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="#" class="hidden sm:inline-flex items-center justify-center px-3.5 py-2 rounded font-label text-label-lg text-on-surface-subtle hover:text-midnight-navy hover:bg-surface-subtle transition-colors duration-state-change">Sign in</a>
+          <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="#cta" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="text-label-lg">Get Started</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Section -->
+      <section class="pt-16 pb-20 lg:pt-24 lg:pb-24 px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-6 flex flex-col gap-6">
+            <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-violet-container text-on-violet-container">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+              <span class="font-label text-label-md">AI Workflow Automation Platform</span>
+            </div>
+
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-midnight-navy text-balance">Less manual work. More intelligent action.</h1>
+
+            <p class="font-body text-body-lg text-on-surface-subtle text-pretty max-w-prose">
+              ResolveX turns everyday facility and operational complaints into automated, trackable workflows. AI classifies incoming issues, assigns the right department, and keeps every stakeholder aligned from report to resolution.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="#cta" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Get Started</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
+
+              <a data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" href="#how-it-works" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-surface text-on-surface border border-outline font-label hover:bg-surface-subtle hover:border-outline-strong transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Explore Platform</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-3 gap-6 pt-6 border-t border-outline">
+              <div class="flex flex-col gap-0.5">
+                <span class="font-headline text-headline-md text-midnight-navy tabular-nums">94.8%</span>
+                <span class="font-body text-body-sm text-slate-grey">Auto-routing accuracy</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-headline text-headline-md text-midnight-navy tabular-nums">3.4x</span>
+                <span class="font-body text-body-sm text-slate-grey">Faster ticket triage</span>
+              </div>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-headline text-headline-md text-midnight-navy tabular-nums">24/7</span>
+                <span class="font-body text-body-sm text-slate-grey">SLA escalation watch</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attractive Dashboard Preview -->
+          <div class="lg:col-span-6">
+            <div class="bg-surface border border-outline rounded-lg shadow-lg overflow-hidden">
+              <div class="bg-midnight-navy px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-error"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-warning-amber"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-success-green"></span>
+                  <span class="font-mono text-mono-md text-midnight-navy-muted ml-2">ResolveX · Live Triage</span>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-violet-container text-on-violet-container font-label text-label-md">
+                  <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+                  AI Active
+                </span>
+              </div>
+
+              <div class="p-6 flex flex-col gap-5 bg-cloud-white">
+                <div class="grid grid-cols-3 gap-3">
+                  <div class="bg-surface border border-outline rounded-md p-3.5">
+                    <p class="font-label text-label-md text-slate-grey">Open Issues</p>
+                    <p class="font-headline text-headline-md text-midnight-navy tabular-nums mt-1">42</p>
+                  </div>
+                  <div class="bg-surface border border-outline rounded-md p-3.5">
+                    <p class="font-label text-label-md text-slate-grey">AI Auto-Routed</p>
+                    <p class="font-headline text-headline-md text-electric-blue tabular-nums mt-1">39</p>
+                  </div>
+                  <div class="bg-surface border border-outline rounded-md p-3.5">
+                    <p class="font-label text-label-md text-slate-grey">Avg Resolution</p>
+                    <p class="font-headline text-headline-md text-midnight-navy tabular-nums mt-1">3h 42m</p>
+                  </div>
+                </div>
+
+                <!-- Live AI Workflow Card -->
+                <div class="bg-surface border border-outline rounded-md p-4 flex flex-col gap-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="font-mono text-mono-md text-slate-grey tabular-nums">RX-2044</span>
+                      <span class="font-title text-title-md text-midnight-navy">HVAC unit failure in Lab 3B</span>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">High priority</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-subtle">
+                    &#34;Temperature in Chemistry Lab 3B has climbed above 29°C and the main vent is silent.&#34;
+                  </p>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-outline">
+                    <div class="flex items-center gap-2 bg-violet-container/60 rounded px-2.5 py-1.5">
+                      <span class="material-symbols-outlined text-violet-strong text-title-md" aria-hidden="true">category</span>
+                      <span class="font-label text-label-md text-on-violet-container">HVAC &amp; Thermal</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-electric-blue-container rounded px-2.5 py-1.5">
+                      <span class="material-symbols-outlined text-electric-blue text-title-md" aria-hidden="true">apartment</span>
+                      <span class="font-label text-label-md text-on-electric-blue-container">Facilities Team</span>
+                    </div>
+                    <div class="flex items-center gap-2 bg-success-container rounded px-2.5 py-1.5">
+                      <span class="material-symbols-outlined text-on-success-container text-title-md" aria-hidden="true">check_circle</span>
+                      <span class="font-label text-label-md text-on-success-container">Tech Dispatched</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mini Queue Preview -->
+                <div class="bg-surface border border-outline rounded-md divide-y divide-outline">
+                  <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-mono-md text-slate-grey tabular-nums">RX-2043</span>
+                      <span class="font-body text-body-sm text-midnight-navy">Main Gate keycard reader offline</span>
+                    </div>
+                    <span class="font-label text-label-md text-on-warning-container bg-warning-container px-2 py-0.5 rounded-full">Security</span>
+                  </div>
+                  <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                      <span class="font-mono text-mono-md text-slate-grey tabular-nums">RX-2041</span>
+                      <span class="font-body text-body-sm text-midnight-navy">North Dorm Wi-Fi packet loss</span>
+                    </div>
+                    <span class="font-label text-label-md text-on-electric-blue-container bg-electric-blue-container px-2 py-0.5 rounded-full">IT Support</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section id="how-it-works" class="py-16 lg:py-20 px-6 lg:px-8 bg-surface border-y border-outline">
+        <div class="max-w-7xl mx-auto flex flex-col gap-12">
+          <div class="max-w-2xl flex flex-col gap-3">
+            <h2 class="font-headline text-headline-lg text-midnight-navy text-balance">From raw report to resolved ticket in three automated steps</h2>
+            <p class="font-body text-body-lg text-on-surface-subtle text-pretty">No manual inbox sorting, no lost emails, and no guessing which team owns the fix.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <article class="bg-cloud-white border border-outline rounded-md p-6 flex flex-col gap-4 h-full">
+              <div class="w-10 h-10 rounded bg-electric-blue-container text-electric-blue flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+              </div>
+              <h3 class="font-title text-title-lg text-midnight-navy">1. Capture in seconds</h3>
+              <p class="font-body text-body-md text-on-surface-subtle">Students, residents, or employees report issues via text, photo upload, or voice note with automatic location tagging.</p>
+            </article>
+
+            <article class="bg-cloud-white border border-outline rounded-md p-6 flex flex-col gap-4 h-full">
+              <div class="w-10 h-10 rounded bg-violet-container text-violet-strong flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+              </div>
+              <h3 class="font-title text-title-lg text-midnight-navy">2. AI classifies &amp; routes</h3>
+              <p class="font-body text-body-md text-on-surface-subtle">ResolveX detects category, scores urgency, checks for duplicate reports nearby, and assigns the right department instantly.</p>
+            </article>
+
+            <article class="bg-cloud-white border border-outline rounded-md p-6 flex flex-col gap-4 h-full">
+              <div class="w-10 h-10 rounded bg-success-container text-on-success-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">task_alt</span>
+              </div>
+              <h3 class="font-title text-title-lg text-midnight-navy">3. Tracked to resolution</h3>
+              <p class="font-body text-body-md text-on-surface-subtle">Automated reminders and SLA escalations keep staff accountable while reporters see live status updates in one place.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Capabilities -->
+      <section id="ai-capabilities" class="py-16 lg:py-20 px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col gap-12">
+          <div class="max-w-2xl flex flex-col gap-3">
+            <h2 class="font-headline text-headline-lg text-midnight-navy text-balance">Built-in intelligence that eliminates manual triage</h2>
+            <p class="font-body text-body-lg text-on-surface-subtle text-pretty">Every incoming request passes through four deterministic and AI checks before hitting a human queue.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <article class="bg-surface border border-outline rounded-md p-6 shadow-sm flex items-start gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-md bg-violet-container text-violet-strong flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">psychology</span>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <h3 class="font-title text-title-lg text-midnight-navy">Semantic issue classification</h3>
+                <p class="font-body text-body-md text-on-surface-subtle">Understands natural language descriptions and attached photos to tag exact subcategories like Plumbing, HVAC, Network, or Access Control.</p>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-outline rounded-md p-6 shadow-sm flex items-start gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-md bg-electric-blue-container text-electric-blue flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <h3 class="font-title text-title-lg text-midnight-navy">Dynamic priority scoring</h3>
+                <p class="font-body text-body-md text-on-surface-subtle">Detects safety hazards, utility outages, and high-impact locations automatically so critical issues jump to the front of the queue.</p>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-outline rounded-md p-6 shadow-sm flex items-start gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-md bg-warning-container text-on-warning-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <h3 class="font-title text-title-lg text-midnight-navy">Duplicate complaint detection</h3>
+                <p class="font-body text-body-md text-on-surface-subtle">Groups multiple reports about the same Wi-Fi outage or water leak into a single parent ticket, notifying all affected reporters together.</p>
+              </div>
+            </article>
+
+            <article class="bg-surface border border-outline rounded-md p-6 shadow-sm flex items-start gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-md bg-success-container text-on-success-container flex items-center justify-center">
+                <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <h3 class="font-title text-title-lg text-midnight-navy">Automated SLA escalations</h3>
+                <p class="font-body text-body-md text-on-surface-subtle">Triggers Slack alerts, technician reminders, and supervisor escalations whenever a high-priority ticket nears its response deadline.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Benefits & Use Cases -->
+      <section id="use-cases" class="py-16 lg:py-20 px-6 lg:px-8 bg-surface border-t border-outline">
+        <div class="max-w-7xl mx-auto flex flex-col gap-12">
+          <div class="max-w-2xl flex flex-col gap-3">
+            <h2 class="font-headline text-headline-lg text-midnight-navy text-balance">Designed for complex spaces—ready to scale across your organization</h2>
+            <p class="font-body text-body-lg text-on-surface-subtle text-pretty">Start with facility and maintenance workflows, then expand into IT, HR, and operational approvals.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <article class="bg-cloud-white border border-outline rounded-md p-6 flex flex-col justify-between gap-6 h-full">
+              <div class="flex flex-col gap-3">
+                <span class="material-symbols-outlined text-electric-blue text-headline-lg" aria-hidden="true">school</span>
+                <h3 class="font-title text-title-lg text-midnight-navy">Colleges &amp; Universities</h3>
+                <p class="font-body text-body-md text-on-surface-subtle">Handle dorm maintenance, lab equipment faults, and campus Wi-Fi outages across dozens of buildings without bogging down helpdesks.</p>
+              </div>
+              <div class="pt-4 border-t border-outline flex items-center justify-between">
+                <span class="font-label text-label-md text-slate-grey">Avg triage time</span>
+                <span class="font-mono text-mono-md text-midnight-navy tabular-nums">&lt; 15 sec</span>
+              </div>
+            </article>
+
+            <article class="bg-cloud-white border border-outline rounded-md p-6 flex flex-col justify-between gap-6 h-full">
+              <div class="flex flex-col gap-3">
+                <span class="material-symbols-outlined text-electric-blue text-headline-lg" aria-hidden="true">apartment</span>
+                <h3 class="font-title text-title-lg text-midnight-navy">Residential Apartments</h3>
+                <p class="font-body text-body-md text-on-surface-subtle">Give tenants a transparent portal for plumbing, elevator, and security requests while dispatching external contractors automatically.</p>
+              </div>
+              <div class="pt-4 border-t border-outline flex items-center justify-between">
+                <span class="font-label text-label-md text-slate-grey">Resident CSAT</span>
+                <span class="font-mono text-mono-md text-midnight-navy tabular-nums">4.8 / 5.0</span>
+              </div>
+            </article>
+
+            <article class="bg-cloud-white border border-outline rounded-md p-6 flex flex-col justify-between gap-6 h-full">
+              <div class="flex flex-col gap-3">
+                <span class="material-symbols-outlined text-electric-blue text-headline-lg" aria-hidden="true">corporate_fare</span>
+                <h3 class="font-title text-title-lg text-midnight-navy">Corporate Offices</h3>
+                <p class="font-body text-body-md text-on-surface-subtle">Unify workplace facilities, AV room support, and badge access requests in one intelligent queue with full audit trails.</p>
+              </div>
+              <div class="pt-4 border-t border-outline flex items-center justify-between">
+                <span class="font-label text-label-md text-slate-grey">Manual routing cut</span>
+                <span class="font-mono text-mono-md text-midnight-navy tabular-nums">86%</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final CTA -->
+      <section id="cta" class="py-16 lg:py-20 px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto bg-midnight-navy text-on-midnight-navy rounded-lg p-8 lg:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+          <div class="flex flex-col gap-3 max-w-xl">
+            <h2 class="font-headline text-headline-lg text-on-midnight-navy text-balance">Ready to automate your operational workflows?</h2>
+            <p class="font-body text-body-lg text-on-midnight-navy-surface text-pretty">Launch ResolveX for your campus, property, or workplace in under 10 minutes.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-4">
+            <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="#" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="text-label-lg">Start free workspace</span>
+            </a>
+            <a href="#" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-midnight-navy-surface text-on-midnight-navy-surface border border-slate-grey hover:text-on-midnight-navy transition-colors duration-state-change">
+              <span class="font-label text-label-lg">Book a demo</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-outline py-12 px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-8">
+        <div class="col-span-2 flex flex-col gap-3">
+          <div class="flex items-center gap-2.5">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#101827"></rect>
+              <path d="M9 9L23 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M23 9L9 23" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.5"></circle>
+            </svg>
+            <span class="font-headline text-title-lg text-midnight-navy">ResolveX</span>
+          </div>
+          <p class="font-body text-body-sm text-slate-grey max-w-xs">Less manual work. More intelligent action. AI workflow automation for modern operations.</p>
+          <p class="font-body text-body-sm text-slate-grey">© 2026 ResolveX Inc.</p>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <span class="font-label text-label-md text-midnight-navy">Product</span>
+          <a href="#how-it-works" class="font-body text-body-sm text-slate-grey hover:text-midnight-navy">How it works</a>
+          <a href="#ai-capabilities" class="font-body text-body-sm text-slate-grey hover:text-midnight-navy">AI Automation</a>
+          <a href="#" class="font-body text-body-sm text-slate-grey hover:text-midnight-navy">Analytics</a>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <span class="font-label text-label-md text-midnight-navy">Solutions</span>
+          <a href="#use-cases" class="font-body text-body-sm text-slate-grey hover:text-midnight-navy">Colleges</a>
+          <a href="#use-cases" class="font-body text-body-sm text-slate-grey hover:text-midnight-navy">Apartments</a>
+          <a href="#use-cases" class="font-body text-body-sm text-slate-grey hover:text-midnight-navy">Corporate Offices</a>
+        </div>
+
+        <div class="flex flex-col gap-2.5">
+          <span class="font-label text-label-md text-midnight-navy">Company</span>
+          <a href="#" class="font-body text-body-sm text-slate-grey hover:text-midnight-navy">Documentation</a>
+          <a href="#" class="font-body text-body-sm text-slate-grey hover:text-midnight-navy">Security</a>
+          <a href="#" class="font-body text-body-sm text-slate-grey hover:text-midnight-navy">Privacy Policy</a>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>

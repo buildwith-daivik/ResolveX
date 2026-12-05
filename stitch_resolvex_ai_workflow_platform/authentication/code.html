@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authentication — ResolveX</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#101827',
+        'on-midnight-navy': '#F8FAFC',
+        'midnight-navy-surface': '#1E293B',
+        'on-midnight-navy-surface': '#E2E8F0',
+        'midnight-navy-muted': '#94A3B8',
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'electric-blue-hover': '#1D4ED8',
+        'electric-blue-container': '#EEF0FF',
+        'on-electric-blue-container': '#002A78',
+        'violet': '#8B5CF6',
+        'on-violet': '#0A101A',
+        'violet-strong': '#6D3BD7',
+        'on-violet-strong': '#FFFFFF',
+        'violet-container': '#F6EDFF',
+        'on-violet-container': '#3C0091',
+        'cloud-white': '#F8FAFC',
+        'on-cloud-white': '#101827',
+        'surface': '#FFFFFF',
+        'on-surface': '#101827',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#334155',
+        'slate-grey': '#64748B',
+        'on-slate-grey': '#FFFFFF',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success-green': '#16A34A',
+        'on-success-green': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning-amber': '#F59E0B',
+        'on-warning-amber': '#101827',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-cloud-white text-on-cloud-white font-body antialiased">
+  <div class="min-h-[1024px] grid grid-cols-1 lg:grid-cols-12" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Brand Panel (Midnight Navy) -->
+    <aside class="hidden lg:flex lg:col-span-5 bg-midnight-navy text-on-midnight-navy p-12 flex-col justify-between min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex items-center gap-3">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="#1E293B"></rect>
+          <path d="M9 9L23 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"></path>
+          <path d="M23 9L9 23" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"></path>
+          <circle cx="9" cy="9" r="2.25" fill="#F8FAFC"></circle>
+          <circle cx="23" cy="9" r="2.25" fill="#F8FAFC"></circle>
+          <circle cx="9" cy="23" r="2.25" fill="#F8FAFC"></circle>
+          <circle cx="23" cy="23" r="2.25" fill="#F8FAFC"></circle>
+          <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.5"></circle>
+        </svg>
+        <span class="font-headline text-title-lg text-on-midnight-navy tracking-tight">ResolveX</span>
+      </div>
+
+      <div class="flex flex-col gap-6 max-w-md">
+        <span class="inline-flex items-center gap-1.5 self-start px-3 py-1 rounded-full bg-midnight-navy-surface text-on-midnight-navy-surface font-label text-label-md">
+          <span class="material-symbols-outlined text-violet text-label-md" aria-hidden="true">auto_awesome</span>
+          AI Workflow Automation
+        </span>
+        <h1 class="font-display text-display-lg-mobile text-on-midnight-navy text-balance">Less manual work. More intelligent action.</h1>
+        <p class="font-body text-body-lg text-on-midnight-navy-surface text-pretty">
+          One unified workspace for reporting issues, automating AI triage, and tracking resolution SLAs across campuses, residential properties, and offices.
+        </p>
+
+        <div class="bg-midnight-navy-surface rounded-md p-5 flex flex-col gap-3 border border-slate-grey/30">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-midnight-navy-muted">Live Workspace Metric</span>
+            <span class="font-mono text-mono-md px-2.5 py-0.5 rounded-full bg-violet-container text-on-violet-container tabular-nums">94.8% accuracy</span>
+          </div>
+          <p class="font-body text-body-sm text-on-midnight-navy-surface">
+            &#34;ResolveX cut our average facility routing time from 4 hours to under 15 seconds.&#34;
+          </p>
+          <span class="font-label text-label-md text-midnight-navy-muted">Elena Rostova · Operations Lead</span>
+        </div>
+      </div>
+
+      <p class="font-body text-body-sm text-midnight-navy-muted">© 2026 ResolveX Inc. · Enterprise-ready security &amp; SSO</p>
+    </aside>
+
+    <!-- Right Auth Workspace -->
+    <main class="lg:col-span-7 flex flex-col items-center justify-center p-6 sm:p-10">
+      <div class="w-full max-w-md flex flex-col gap-6">
+        <!-- Mobile Logo -->
+        <div class="flex lg:hidden items-center justify-center gap-2.5">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#101827"></rect>
+            <path d="M9 9L23 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"></path>
+            <path d="M23 9L9 23" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"></path>
+            <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.5"></circle>
+          </svg>
+          <span class="font-headline text-title-lg text-midnight-navy">ResolveX</span>
+        </div>
+
+        <!-- View Switcher Tabs (Login / Signup / Forgot Password) -->
+        <div role="tablist" aria-label="Authentication views" class="grid grid-cols-3 gap-1 p-1 rounded-md bg-surface-subtle border border-outline">
+          <button id="tab-login" type="button" role="tab" aria-selected="true" onclick="switchAuth(&#39;login&#39;)" class="px-3 py-2 rounded font-label text-label-md bg-surface text-midnight-navy shadow-sm transition-colors duration-state-change">Sign in</button>
+          <button id="tab-signup" type="button" role="tab" aria-selected="false" onclick="switchAuth(&#39;signup&#39;)" class="px-3 py-2 rounded font-label text-label-md text-on-surface-subtle hover:text-midnight-navy transition-colors duration-state-change">Create account</button>
+          <button id="tab-forgot" type="button" role="tab" aria-selected="false" onclick="switchAuth(&#39;forgot&#39;)" class="px-3 py-2 rounded font-label text-label-md text-on-surface-subtle hover:text-midnight-navy transition-colors duration-state-change">Reset password</button>
+        </div>
+
+        <!-- Card Container -->
+        <div class="bg-surface border border-outline rounded-md p-6 sm:p-8 shadow-sm">
+          <!-- 1. LOGIN VIEW -->
+          <section id="view-login" class="flex flex-col gap-5">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-md text-midnight-navy">Sign in to ResolveX</h2>
+              <p class="font-body text-body-md text-slate-grey">Enter your work or campus email to access your workspace.</p>
+            </div>
+
+            <form class="flex flex-col gap-4" onsubmit="event.preventDefault();">
+              <div class="flex flex-col gap-1.5">
+                <label for="login-email" class="font-label text-label-lg text-midnight-navy">Email address</label>
+                <input id="login-email" type="email" value="maya.lin@northcampus.edu" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <label for="login-password" class="font-label text-label-lg text-midnight-navy">Password</label>
+                  <button type="button" onclick="switchAuth(&#39;forgot&#39;)" class="font-label text-label-md text-electric-blue hover:text-electric-blue-hover">Forgot password?</button>
+                </div>
+                <input id="login-password" type="password" value="••••••••••••" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+              </div>
+
+              <div class="flex items-center justify-between">
+                <label class="inline-flex items-center gap-2 font-body text-body-sm text-on-surface-subtle">
+                  <input type="checkbox" checked class="rounded border-outline-strong text-electric-blue focus:ring-electric-blue">
+                  <span>Keep me signed in for 30 days</span>
+                </label>
+              </div>
+
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Sign in</span>
+              </button>
+            </form>
+
+            <div class="relative flex items-center py-1">
+              <div class="flex-grow border-t border-outline"></div>
+              <span class="px-3 font-label text-label-md text-slate-grey">or continue with</span>
+              <div class="flex-grow border-t border-outline"></div>
+            </div>
+
+            <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface text-midnight-navy border border-outline font-label text-label-lg hover:bg-surface-subtle transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md text-electric-blue" aria-hidden="true">passkey</span>
+              <span>Sign in with Organization SSO</span>
+            </button>
+
+            <p class="text-center font-body text-body-sm text-slate-grey">
+              New to ResolveX? <button type="button" onclick="switchAuth(&#39;signup&#39;)" class="font-label text-label-md text-electric-blue hover:text-electric-blue-hover">Create an account</button>
+            </p>
+          </section>
+
+          <!-- 2. SIGNUP VIEW -->
+          <section id="view-signup" class="hidden flex-col gap-5">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-md text-midnight-navy">Create your ResolveX account</h2>
+              <p class="font-body text-body-md text-slate-grey">Set up automated issue routing for your campus, building, or team.</p>
+            </div>
+
+            <form class="flex flex-col gap-4" onsubmit="event.preventDefault();">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="flex flex-col gap-1.5">
+                  <label for="signup-name" class="font-label text-label-lg text-midnight-navy">Full name</label>
+                  <input id="signup-name" type="text" placeholder="Maya Lin" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                  <label for="signup-org" class="font-label text-label-lg text-midnight-navy">Organization</label>
+                  <input id="signup-org" type="text" placeholder="North Campus" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="signup-email" class="font-label text-label-lg text-midnight-navy">Work or campus email</label>
+                <input id="signup-email" type="email" placeholder="you@organization.edu" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="signup-role" class="font-label text-label-lg text-midnight-navy">Workspace type</label>
+                <select id="signup-role" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+                  <option>College / University Campus</option>
+                  <option>Residential Apartment Property</option>
+                  <option>Corporate Office Operations</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="signup-password" class="font-label text-label-lg text-midnight-navy">Password</label>
+                <input id="signup-password" type="password" placeholder="At least 8 characters" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+              </div>
+
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Create account</span>
+              </button>
+            </form>
+
+            <p class="text-center font-body text-body-sm text-slate-grey">
+              Already have an account? <button type="button" onclick="switchAuth(&#39;login&#39;)" class="font-label text-label-md text-electric-blue hover:text-electric-blue-hover">Sign in</button>
+            </p>
+          </section>
+
+          <!-- 3. FORGOT PASSWORD VIEW -->
+          <section id="view-forgot" class="hidden flex-col gap-5">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-md text-midnight-navy">Reset your password</h2>
+              <p class="font-body text-body-md text-slate-grey">Enter the email associated with your account and we’ll send a secure reset link.</p>
+            </div>
+
+            <form class="flex flex-col gap-4" onsubmit="event.preventDefault(); document.getElementById(&#39;reset-sent&#39;).classList.remove(&#39;hidden&#39;);">
+              <div class="flex flex-col gap-1.5">
+                <label for="forgot-email" class="font-label text-label-lg text-midnight-navy">Email address</label>
+                <input id="forgot-email" type="email" value="maya.lin@northcampus.edu" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+              </div>
+
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Send reset link</span>
+              </button>
+
+              <div id="reset-sent" class="hidden rounded bg-success-container text-on-success-container px-4 py-3 font-body text-body-sm">
+                Reset link sent. Check your inbox within the next 15 minutes.
+              </div>
+            </form>
+
+            <p class="text-center font-body text-body-sm text-slate-grey">
+              Remembered your password? <button type="button" onclick="switchAuth(&#39;login&#39;)" class="font-label text-label-md text-electric-blue hover:text-electric-blue-hover">Back to sign in</button>
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    function switchAuth(view) {
+      ['login', 'signup', 'forgot'].forEach(function(id) {
+        var panel = document.getElementById('view-' + id);
+        var tab = document.getElementById('tab-' + id);
+        if (id === view) {
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+          tab.setAttribute('aria-selected', 'true');
+          tab.className = 'px-3 py-2 rounded font-label text-label-md bg-surface text-midnight-navy shadow-sm transition-colors duration-state-change';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+          tab.setAttribute('aria-selected', 'false');
+          tab.className = 'px-3 py-2 rounded font-label text-label-md text-on-surface-subtle hover:text-midnight-navy transition-colors duration-state-change';
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complaint Management — ResolveX</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#101827',
+        'on-midnight-navy': '#F8FAFC',
+        'midnight-navy-surface': '#1E293B',
+        'on-midnight-navy-surface': '#E2E8F0',
+        'midnight-navy-muted': '#94A3B8',
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'electric-blue-hover': '#1D4ED8',
+        'electric-blue-container': '#EEF0FF',
+        'on-electric-blue-container': '#002A78',
+        'violet': '#8B5CF6',
+        'on-violet': '#0A101A',
+        'violet-strong': '#6D3BD7',
+        'on-violet-strong': '#FFFFFF',
+        'violet-container': '#F6EDFF',
+        'on-violet-container': '#3C0091',
+        'cloud-white': '#F8FAFC',
+        'on-cloud-white': '#101827',
+        'surface': '#FFFFFF',
+        'on-surface': '#101827',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#334155',
+        'slate-grey': '#64748B',
+        'on-slate-grey': '#FFFFFF',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success-green': '#16A34A',
+        'on-success-green': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning-amber': '#F59E0B',
+        'on-warning-amber': '#101827',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-cloud-white text-on-cloud-white font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Midnight Navy Sidebar (Admin Shell) -->
+    <aside id="admin-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-midnight-navy text-on-midnight-navy min-h-[1024px] justify-between border-r border-midnight-navy-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-5">
+        <div class="flex items-center justify-between gap-2 px-2">
+          <a href="#" class="flex items-center gap-2.5">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#1E293B"></rect>
+              <path d="M9 9L23 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M23 9L9 23" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="9" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="9" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.5"></circle>
+            </svg>
+            <span class="font-headline text-title-lg text-on-midnight-navy tracking-tight">ResolveX</span>
+          </a>
+          <span class="px-2 py-0.5 rounded bg-midnight-navy-surface text-on-midnight-navy-surface font-label text-label-sm">Admin</span>
+        </div>
+
+        <!-- Admin Navigation -->
+        <nav class="flex flex-col gap-1" aria-label="Admin navigation">
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inbox</span>
+              <span>All Complaints</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-midnight-navy-surface text-on-midnight-navy tabular-nums">
+              <span data-design-text-token="label-sm" class="text-label-sm">42</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">apartment</span>
+            <span>Departments</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+            <span>AI Automation</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+            <span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-midnight-navy-surface">
+        <div class="flex items-center gap-3 px-2 py-1.5">
+          <div class="w-9 h-9 rounded-full bg-violet-strong flex items-center justify-center text-on-violet-strong font-label text-label-md shrink-0">ER</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-midnight-navy truncate">Elena Rostova</span>
+            <span class="font-body text-body-sm text-midnight-navy-muted truncate">Operations Lead</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-outline px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="document.getElementById(&#39;admin-sidebar&#39;).classList.toggle(&#39;hidden&#39;);document.getElementById(&#39;admin-sidebar&#39;).classList.toggle(&#39;flex&#39;);" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline text-midnight-navy" aria-label="Toggle navigation">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-title-lg text-midnight-navy">Complaint Management</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span data-component-id="badge-status-ai" data-component-type="badge" data-component-variant="status" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-container text-on-violet-container">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-md" class="text-label-md">AI Auto-Triage: Active</span>
+          </span>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-subtle border border-outline hover:bg-surface-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-electric-blue" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 lg:p-8 max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+        <!-- Search & Filter Bar -->
+        <section class="bg-surface border border-outline rounded-md p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <span class="material-symbols-outlined text-slate-grey absolute left-3 top-1/2 -translate-y-1/2 text-title-md" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search complaints" placeholder="Search by ID, issue, or reporter..." class="w-full pl-9 pr-3 py-2 rounded border-outline-strong bg-cloud-white text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select aria-label="Filter by status" class="rounded border-outline-strong bg-surface text-on-surface font-label text-label-md py-2 pl-3 pr-8 focus:border-electric-blue focus:ring-electric-blue">
+              <option>All statuses</option>
+              <option>Open</option>
+              <option>In progress</option>
+              <option>Resolved</option>
+            </select>
+
+            <select aria-label="Filter by priority" class="rounded border-outline-strong bg-surface text-on-surface font-label text-label-md py-2 pl-3 pr-8 focus:border-electric-blue focus:ring-electric-blue">
+              <option>All priorities</option>
+              <option>High</option>
+              <option>Medium</option>
+              <option>Low</option>
+            </select>
+
+            <select aria-label="Filter by department" class="rounded border-outline-strong bg-surface text-on-surface font-label text-label-md py-2 pl-3 pr-8 focus:border-electric-blue focus:ring-electric-blue">
+              <option>All departments</option>
+              <option>Facilities &amp; HVAC</option>
+              <option>IT Infrastructure</option>
+              <option>Campus Security</option>
+              <option>Housekeeping</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Split Workspace: Complaint Table + Detail Drawer -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <!-- Complaint Table -->
+          <section class="xl:col-span-8 flex flex-col gap-3">
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive" class="bg-surface border border-outline rounded-md overflow-x-auto shadow-sm">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-subtle border-b border-outline">
+                  <tr>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-on-surface-subtle font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">ID</span>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-on-surface-subtle font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">Issue &amp; Reporter</span>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-on-surface-subtle font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">Priority</span>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-on-surface-subtle font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">Department</span>
+                    </th>
+                    <th scope="col" aria-sort="none" class="px-4 py-3 text-on-surface-subtle font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">Assignee</span>
+                    </th>
+                    <th scope="col" aria-sort="ascending" class="px-4 py-3 text-midnight-navy font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">Status</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  <tr aria-selected="true" onclick="selectRow(&#39;RX-2044&#39;,&#39;HVAC unit failure in Lab 3B&#39;,&#39;High&#39;,&#39;Facilities &amp; HVAC&#39;,&#39;David Park&#39;,&#39;Open&#39;)" class="bg-electric-blue-container/40 cursor-pointer transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 font-mono text-midnight-navy tabular-nums">
+                      <span data-design-text-token="mono-md" class="text-mono-md">RX-2044</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="text-body-md text-midnight-navy font-medium">HVAC unit failure in Lab 3B</span>
+                        <span class="font-body text-body-sm text-slate-grey">Dr. Aris Thorne · 6m ago</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">High</span>
+                    </td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-subtle">Facilities &amp; HVAC</td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-midnight-navy">David Park</td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Open</span>
+                    </td>
+                  </tr>
+
+                  <tr onclick="selectRow(&#39;RX-2043&#39;,&#39;Main Gate keycard reader offline&#39;,&#39;High&#39;,&#39;Campus Security&#39;,&#39;Rohan Patel&#39;,&#39;In progress&#39;)" class="hover:bg-cloud-white cursor-pointer transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                      <span data-design-text-token="mono-md" class="text-mono-md">RX-2043</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="text-body-md text-midnight-navy font-medium">Main Gate keycard reader offline</span>
+                        <span class="font-body text-body-sm text-slate-grey">Hannah Brooks · 38m ago</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">High</span>
+                    </td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-subtle">Campus Security</td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-midnight-navy">Rohan Patel</td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-electric-blue-container text-on-electric-blue-container font-label text-label-md">In progress</span>
+                    </td>
+                  </tr>
+
+                  <tr onclick="selectRow(&#39;RX-2041&#39;,&#39;North Dorm Wi-Fi packet loss&#39;,&#39;Medium&#39;,&#39;IT Infrastructure&#39;,&#39;Samir Nair&#39;,&#39;In progress&#39;)" class="hover:bg-cloud-white cursor-pointer transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                      <span data-design-text-token="mono-md" class="text-mono-md">RX-2041</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="text-body-md text-midnight-navy font-medium">North Dorm Wi-Fi packet loss</span>
+                        <span class="font-body text-body-sm text-slate-grey">Maya Lin · 2h ago</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Medium</span>
+                    </td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-subtle">IT Infrastructure</td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-midnight-navy">Samir Nair</td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-electric-blue-container text-on-electric-blue-container font-label text-label-md">In progress</span>
+                    </td>
+                  </tr>
+
+                  <tr onclick="selectRow(&#39;RX-2038&#39;,&#39;Stairwell ceiling pipe leak&#39;,&#39;High&#39;,&#39;Facilities &amp; HVAC&#39;,&#39;David Park&#39;,&#39;Open&#39;)" class="hover:bg-cloud-white cursor-pointer transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                      <span data-design-text-token="mono-md" class="text-mono-md">RX-2038</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="text-body-md text-midnight-navy font-medium">Stairwell ceiling pipe leak</span>
+                        <span class="font-body text-body-sm text-slate-grey">Maya Lin · Yesterday</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">High</span>
+                    </td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-subtle">Facilities &amp; HVAC</td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-midnight-navy">David Park</td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Open</span>
+                    </td>
+                  </tr>
+
+                  <tr onclick="selectRow(&#39;RX-2019&#39;,&#39;Broken laundry room keycard reader&#39;,&#39;Low&#39;,&#39;Campus Security&#39;,&#39;Rohan Patel&#39;,&#39;Resolved&#39;)" class="hover:bg-cloud-white cursor-pointer transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                      <span data-design-text-token="mono-md" class="text-mono-md">RX-2019</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="text-body-md text-midnight-navy font-medium">Broken laundry room keycard reader</span>
+                        <span class="font-body text-body-sm text-slate-grey">Maya Lin · Nov 28</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-md">Low</span>
+                    </td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-on-surface-subtle">Campus Security</td>
+                    <td class="px-4 py-3.5 font-body text-body-sm text-midnight-navy">Rohan Patel</td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Resolved</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Complaint Detail Drawer -->
+          <aside class="xl:col-span-4 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col gap-5">
+            <div class="flex items-start justify-between gap-3 pb-4 border-b border-outline">
+              <div class="flex flex-col gap-1">
+                <span id="drawer-id" class="font-mono text-mono-md text-electric-blue tabular-nums">RX-2044</span>
+                <h2 id="drawer-title" class="font-headline text-title-md text-midnight-navy">HVAC unit failure in Lab 3B</h2>
+              </div>
+              <span id="drawer-priority" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md shrink-0">High</span>
+            </div>
+
+            <div class="bg-violet-container/50 border border-outline rounded-md p-3.5 flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-violet-strong shrink-0" aria-hidden="true">auto_awesome</span>
+              <p class="font-body text-body-sm text-on-violet-container">AI classified as thermal equipment failure and pre-assigned Facilities &amp; HVAC (98% confidence).</p>
+            </div>
+
+            <!-- Assignment & Status Controls -->
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label for="drawer-status" class="font-label text-label-md text-slate-grey">Status</label>
+                <select id="drawer-status" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+                  <option selected>Open</option>
+                  <option>In progress</option>
+                  <option>Resolved</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="drawer-dept" class="font-label text-label-md text-slate-grey">Department assignment</label>
+                <select id="drawer-dept" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+                  <option selected>Facilities &amp; HVAC</option>
+                  <option>IT Infrastructure</option>
+                  <option>Campus Security</option>
+                  <option>Housekeeping</option>
+                </select>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <label for="drawer-staff" class="font-label text-label-md text-slate-grey">Staff assignment</label>
+                <select id="drawer-staff" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+                  <option selected>David Park (Senior HVAC Tech)</option>
+                  <option>Marcus Vance (Facilities)</option>
+                  <option>Rohan Patel (Security)</option>
+                  <option>Samir Nair (IT Support)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-outline">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="document.getElementById(&#39;save-toast&#39;).classList.remove(&#39;hidden&#39;);" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="text-label-lg">Update complaint</span>
+              </button>
+            </div>
+
+            <div id="save-toast" class="hidden rounded bg-success-container text-on-success-container px-3.5 py-2.5 font-body text-body-sm">
+              Assignment and status saved. Reporter notified automatically.
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    function selectRow(id, title, priority, dept, staff, status) {
+      document.getElementById('drawer-id').textContent = id;
+      document.getElementById('drawer-title').textContent = title;
+      document.getElementById('drawer-priority').textContent = priority;
+      document.getElementById('drawer-status').value = status;
+      document.getElementById('drawer-dept').value = dept;
+      document.getElementById('save-toast').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

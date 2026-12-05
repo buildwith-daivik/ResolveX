@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analytics Dashboard — ResolveX</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#101827',
+        'on-midnight-navy': '#F8FAFC',
+        'midnight-navy-surface': '#1E293B',
+        'on-midnight-navy-surface': '#E2E8F0',
+        'midnight-navy-muted': '#94A3B8',
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'electric-blue-hover': '#1D4ED8',
+        'electric-blue-container': '#EEF0FF',
+        'on-electric-blue-container': '#002A78',
+        'violet': '#8B5CF6',
+        'on-violet': '#0A101A',
+        'violet-strong': '#6D3BD7',
+        'on-violet-strong': '#FFFFFF',
+        'violet-container': '#F6EDFF',
+        'on-violet-container': '#3C0091',
+        'cloud-white': '#F8FAFC',
+        'on-cloud-white': '#101827',
+        'surface': '#FFFFFF',
+        'on-surface': '#101827',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#334155',
+        'slate-grey': '#64748B',
+        'on-slate-grey': '#FFFFFF',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success-green': '#16A34A',
+        'on-success-green': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning-amber': '#F59E0B',
+        'on-warning-amber': '#101827',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-cloud-white text-on-cloud-white font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Midnight Navy Sidebar (Admin Shell) -->
+    <aside id="admin-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-midnight-navy text-on-midnight-navy min-h-[1024px] justify-between border-r border-midnight-navy-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-5">
+        <div class="flex items-center justify-between gap-2 px-2">
+          <a href="#" class="flex items-center gap-2.5">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#1E293B"></rect>
+              <path d="M9 9L23 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M23 9L9 23" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="9" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="9" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.5"></circle>
+            </svg>
+            <span class="font-headline text-title-lg text-on-midnight-navy tracking-tight">ResolveX</span>
+          </a>
+          <span class="px-2 py-0.5 rounded bg-midnight-navy-surface text-on-midnight-navy-surface font-label text-label-sm">Admin</span>
+        </div>
+
+        <nav class="flex flex-col gap-1" aria-label="Admin navigation">
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inbox</span>
+              <span>All Complaints</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-midnight-navy-surface text-on-midnight-navy tabular-nums">
+              <span data-design-text-token="label-sm" class="text-label-sm">42</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">apartment</span>
+            <span>Departments</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+            <span>AI Automation</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+            <span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-midnight-navy-surface">
+        <div class="flex items-center gap-3 px-2 py-1.5">
+          <div class="w-9 h-9 rounded-full bg-violet-strong flex items-center justify-center text-on-violet-strong font-label text-label-md shrink-0">ER</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-midnight-navy truncate">Elena Rostova</span>
+            <span class="font-body text-body-sm text-midnight-navy-muted truncate">Operations Lead</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-outline px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="document.getElementById(&#39;admin-sidebar&#39;).classList.toggle(&#39;hidden&#39;);document.getElementById(&#39;admin-sidebar&#39;).classList.toggle(&#39;flex&#39;);" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline text-midnight-navy" aria-label="Toggle navigation">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-title-lg text-midnight-navy">Analytics Dashboard</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span data-component-id="badge-status-ai" data-component-type="badge" data-component-variant="status" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-container text-on-violet-container">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-md" class="text-label-md">AI Auto-Triage: Active</span>
+          </span>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-subtle border border-outline hover:bg-surface-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-electric-blue" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 lg:p-8 max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+        <!-- Top Performance Metrics -->
+        <section aria-label="Resolution performance" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">SLA compliance</h2>
+              <span class="material-symbols-outlined text-success-green" aria-hidden="true">verified</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">94.6%</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-success-container">+3.1% vs last quarter</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">Median resolution time</h2>
+              <span class="material-symbols-outlined text-electric-blue" aria-hidden="true">timer</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">3h 42m</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-success-container">Down from 4h 30m</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">First-contact resolution</h2>
+              <span class="material-symbols-outlined text-violet-strong" aria-hidden="true">bolt</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">78.2%</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-grey">Single-visit completion</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">Reporter satisfaction</h2>
+              <span class="material-symbols-outlined text-warning-amber" aria-hidden="true">star</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">4.8 / 5</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-grey">Across 640 survey replies</p>
+          </article>
+        </section>
+
+        <!-- Row 1: Complaints Over Time + Resolution Time Trends -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <section class="lg:col-span-7 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col justify-between gap-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline text-title-lg text-midnight-navy">Complaints over time (6 months)</h2>
+                <p class="font-body text-body-sm text-slate-grey">Monthly volume vs. resolved tickets</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-subtle">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-electric-blue"></span>
+                  Reported
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-subtle">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-success-green"></span>
+                  Resolved
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-6 gap-4 items-end h-52 pt-4 border-b border-outline pb-3">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-4 bg-electric-blue rounded-t" style="height: 60%"></div>
+                  <div class="w-4 bg-success-green rounded-t" style="height: 55%"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Jul</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-4 bg-electric-blue rounded-t" style="height: 74%"></div>
+                  <div class="w-4 bg-success-green rounded-t" style="height: 70%"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Aug</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-4 bg-electric-blue rounded-t" style="height: 92%"></div>
+                  <div class="w-4 bg-success-green rounded-t" style="height: 86%"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Sep</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-4 bg-electric-blue rounded-t" style="height: 80%"></div>
+                  <div class="w-4 bg-success-green rounded-t" style="height: 78%"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Oct</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-4 bg-electric-blue rounded-t" style="height: 68%"></div>
+                  <div class="w-4 bg-success-green rounded-t" style="height: 66%"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Nov</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-4 bg-electric-blue rounded-t" style="height: 52%"></div>
+                  <div class="w-4 bg-success-green rounded-t" style="height: 50%"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Dec</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Resolution Time Trends (SVG Line Chart) -->
+          <section class="lg:col-span-5 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-0.5">
+              <h2 class="font-headline text-title-lg text-midnight-navy">Resolution time trend</h2>
+              <p class="font-body text-body-sm text-slate-grey">Average hours to close (Jul–Dec 2026)</p>
+            </div>
+
+            <div class="w-full h-44 flex items-center justify-center">
+              <svg viewBox="0 0 400 150" class="w-full h-full" role="img" aria-label="Resolution time trend dropping from 5.2 hours in July to 3.7 hours in December">
+                <line x1="20" y1="30" x2="380" y2="30" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                <line x1="20" y1="75" x2="380" y2="75" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                <line x1="20" y1="120" x2="380" y2="120" stroke="#E2E8F0"></line>
+                <polyline fill="none" stroke="#8B5CF6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="30,36 100,48 170,62 240,84 310,98 370,108"></polyline>
+                <circle cx="30" cy="36" r="4" fill="#2563EB"></circle>
+                <circle cx="100" cy="48" r="4" fill="#2563EB"></circle>
+                <circle cx="170" cy="62" r="4" fill="#2563EB"></circle>
+                <circle cx="240" cy="84" r="4" fill="#2563EB"></circle>
+                <circle cx="310" cy="98" r="4" fill="#2563EB"></circle>
+                <circle cx="370" cy="108" r="4" fill="#2563EB"></circle>
+                <text x="22" y="140" fill="#64748B" font-size="11">Jul (5.2h)</text>
+                <text x="155" y="140" fill="#64748B" font-size="11">Sep (4.5h)</text>
+                <text x="320" y="140" fill="#64748B" font-size="11">Dec (3.7h)</text>
+              </svg>
+            </div>
+          </section>
+        </div>
+
+        <!-- Row 2: Department Performance + Category & Priority Distribution -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Department Performance -->
+          <section class="lg:col-span-5 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
+            <h2 class="font-headline text-title-lg text-midnight-navy">Department performance</h2>
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center justify-between border-b border-outline pb-3">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-midnight-navy">IT Infrastructure</span>
+                  <span class="font-body text-body-sm text-slate-grey tabular-nums">342 resolved · 2h 40m avg</span>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md tabular-nums">97% SLA</span>
+              </div>
+
+              <div class="flex items-center justify-between border-b border-outline pb-3">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-midnight-navy">Campus Security</span>
+                  <span class="font-body text-body-sm text-slate-grey tabular-nums">198 resolved · 1h 20m avg</span>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md tabular-nums">96% SLA</span>
+              </div>
+
+              <div class="flex items-center justify-between border-b border-outline pb-3">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-midnight-navy">Facilities &amp; HVAC</span>
+                  <span class="font-body text-body-sm text-slate-grey tabular-nums">486 resolved · 3h 55m avg</span>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-electric-blue-container text-on-electric-blue-container font-label text-label-md tabular-nums">93% SLA</span>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-midnight-navy">Housekeeping</span>
+                  <span class="font-body text-body-sm text-slate-grey tabular-nums">188 resolved · 4h 50m avg</span>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md tabular-nums">89% SLA</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Category Distribution -->
+          <section class="lg:col-span-4 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
+            <h2 class="font-headline text-title-lg text-midnight-navy">Common issue categories</h2>
+            <div class="flex flex-col gap-3.5">
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-midnight-navy font-medium">Plumbing &amp; HVAC</span>
+                  <span class="font-mono text-slate-grey tabular-nums">38%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                  <div class="h-full bg-electric-blue rounded-full" style="width: 38%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-midnight-navy font-medium">Network &amp; Wi-Fi</span>
+                  <span class="font-mono text-slate-grey tabular-nums">27%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                  <div class="h-full bg-violet rounded-full" style="width: 27%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-midnight-navy font-medium">Access &amp; Keycards</span>
+                  <span class="font-mono text-slate-grey tabular-nums">19%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                  <div class="h-full bg-warning-amber rounded-full" style="width: 19%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex justify-between font-body text-body-sm">
+                  <span class="text-midnight-navy font-medium">Electrical &amp; Lighting</span>
+                  <span class="font-mono text-slate-grey tabular-nums">16%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                  <div class="h-full bg-success-green rounded-full" style="width: 16%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Priority Distribution -->
+          <section class="lg:col-span-3 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col justify-between gap-4">
+            <h2 class="font-headline text-title-lg text-midnight-navy">Priority distribution</h2>
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between p-3 rounded bg-error-container/50">
+                <span class="font-label text-label-lg text-on-error-container">High priority</span>
+                <span class="font-mono text-mono-md text-on-error-container tabular-nums">18% (231)</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded bg-warning-container/60">
+                <span class="font-label text-label-lg text-on-warning-container">Medium priority</span>
+                <span class="font-mono text-mono-md text-on-warning-container tabular-nums">52% (668)</span>
+              </div>
+              <div class="flex items-center justify-between p-3 rounded bg-success-container/60">
+                <span class="font-label text-label-lg text-on-success-container">Low priority</span>
+                <span class="font-mono text-mono-md text-on-success-container tabular-nums">30% (385)</span>
+              </div>
+            </div>
+            <p class="font-body text-body-sm text-slate-grey">AI priority scoring calibrated across 1,284 total tickets.</p>
+          </section>
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — ResolveX</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#101827',
+        'on-midnight-navy': '#F8FAFC',
+        'midnight-navy-surface': '#1E293B',
+        'on-midnight-navy-surface': '#E2E8F0',
+        'midnight-navy-muted': '#94A3B8',
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'electric-blue-hover': '#1D4ED8',
+        'electric-blue-container': '#EEF0FF',
+        'on-electric-blue-container': '#002A78',
+        'violet': '#8B5CF6',
+        'on-violet': '#0A101A',
+        'violet-strong': '#6D3BD7',
+        'on-violet-strong': '#FFFFFF',
+        'violet-container': '#F6EDFF',
+        'on-violet-container': '#3C0091',
+        'cloud-white': '#F8FAFC',
+        'on-cloud-white': '#101827',
+        'surface': '#FFFFFF',
+        'on-surface': '#101827',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#334155',
+        'slate-grey': '#64748B',
+        'on-slate-grey': '#FFFFFF',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success-green': '#16A34A',
+        'on-success-green': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning-amber': '#F59E0B',
+        'on-warning-amber': '#101827',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-cloud-white text-on-cloud-white font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Midnight Navy Sidebar (Admin Shell) -->
+    <aside id="admin-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-midnight-navy text-on-midnight-navy min-h-[1024px] justify-between border-r border-midnight-navy-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-5">
+        <div class="flex items-center justify-between gap-2 px-2">
+          <a href="#" class="flex items-center gap-2.5">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#1E293B"></rect>
+              <path d="M9 9L23 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M23 9L9 23" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="9" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="9" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.5"></circle>
+            </svg>
+            <span class="font-headline text-title-lg text-on-midnight-navy tracking-tight">ResolveX</span>
+          </a>
+          <span class="px-2 py-0.5 rounded bg-midnight-navy-surface text-on-midnight-navy-surface font-label text-label-sm">Admin</span>
+        </div>
+
+        <!-- Admin Navigation -->
+        <nav class="flex flex-col gap-1" aria-label="Admin navigation">
+          <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inbox</span>
+              <span>All Complaints</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-midnight-navy-surface text-on-midnight-navy tabular-nums">
+              <span data-design-text-token="label-sm" class="text-label-sm">42</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">apartment</span>
+            <span>Departments</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+            <span>AI Automation</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+            <span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-midnight-navy-surface">
+        <div class="flex items-center gap-3 px-2 py-1.5">
+          <div class="w-9 h-9 rounded-full bg-violet-strong flex items-center justify-center text-on-violet-strong font-label text-label-md shrink-0">ER</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-midnight-navy truncate">Elena Rostova</span>
+            <span class="font-body text-body-sm text-midnight-navy-muted truncate">Operations Lead</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top App Bar -->
+      <header class="bg-surface border-b border-outline px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="document.getElementById(&#39;admin-sidebar&#39;).classList.toggle(&#39;hidden&#39;);document.getElementById(&#39;admin-sidebar&#39;).classList.toggle(&#39;flex&#39;);" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline text-midnight-navy" aria-label="Toggle navigation">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-title-lg text-midnight-navy">Operations Overview</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span data-component-id="badge-status-ai" data-component-type="badge" data-component-variant="status" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-container text-on-violet-container">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-md" class="text-label-md">AI Auto-Triage: Active</span>
+          </span>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-subtle border border-outline hover:bg-surface-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-electric-blue" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 lg:p-8 max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+        <!-- 5 Admin KPI Cards -->
+        <section aria-label="Operations metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4 items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">Total complaints</h2>
+              <span class="material-symbols-outlined text-electric-blue" aria-hidden="true">analytics</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">1,284</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-success-container">+8.4% vs last 30 days</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">Open complaints</h2>
+              <span class="material-symbols-outlined text-warning-amber" aria-hidden="true">pending_actions</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">42</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-grey">6 awaiting assignment</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-slate-grey">High-priority</h2>
+              <span class="material-symbols-outlined text-error" aria-hidden="true">priority_high</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">9</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-error-container">3 with SLA &lt; 2h</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-slate-grey">Resolved</h2>
+              <span class="material-symbols-outlined text-success-green" aria-hidden="true">task_alt</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">1,214</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-grey">94.5% resolution rate</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-slate-grey">Avg resolution</h2>
+              <span class="material-symbols-outlined text-violet-strong" aria-hidden="true">schedule</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">3h 42m</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-success-container">18% faster this month</p>
+          </article>
+        </section>
+
+        <!-- Middle Row: Complaint Trends Chart + Department Statistics -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Complaint Trends Chart -->
+          <section class="lg:col-span-7 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col justify-between gap-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div class="flex flex-col gap-0.5">
+                <h2 class="font-headline text-title-lg text-midnight-navy">Complaint trends (7 days)</h2>
+                <p class="font-body text-body-sm text-slate-grey">Incoming reports vs. AI-assisted resolutions</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-subtle">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-electric-blue"></span>
+                  Incoming
+                </span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-subtle">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-violet"></span>
+                  Resolved
+                </span>
+              </div>
+            </div>
+
+            <!-- Clean Responsive Bar Chart -->
+            <div class="grid grid-cols-7 gap-3 items-end h-52 pt-4 border-b border-outline pb-3">
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-3.5 bg-electric-blue rounded-t" style="height: 62%" title="Mon Incoming: 31"></div>
+                  <div class="w-3.5 bg-violet rounded-t" style="height: 56%" title="Mon Resolved: 28"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Mon</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-3.5 bg-electric-blue rounded-t" style="height: 78%" title="Tue Incoming: 39"></div>
+                  <div class="w-3.5 bg-violet rounded-t" style="height: 72%" title="Tue Resolved: 36"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Tue</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-3.5 bg-electric-blue rounded-t" style="height: 92%" title="Wed Incoming: 46"></div>
+                  <div class="w-3.5 bg-violet rounded-t" style="height: 84%" title="Wed Resolved: 42"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Wed</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-3.5 bg-electric-blue rounded-t" style="height: 70%" title="Thu Incoming: 35"></div>
+                  <div class="w-3.5 bg-violet rounded-t" style="height: 76%" title="Thu Resolved: 38"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Thu</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-3.5 bg-electric-blue rounded-t" style="height: 84%" title="Fri Incoming: 42"></div>
+                  <div class="w-3.5 bg-violet rounded-t" style="height: 80%" title="Fri Resolved: 40"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Fri</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-3.5 bg-electric-blue rounded-t" style="height: 44%" title="Sat Incoming: 22"></div>
+                  <div class="w-3.5 bg-violet rounded-t" style="height: 48%" title="Sat Resolved: 24"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Sat</span>
+              </div>
+              <div class="flex flex-col items-center gap-2 h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1.5 h-40">
+                  <div class="w-3.5 bg-electric-blue rounded-t" style="height: 36%" title="Sun Incoming: 18"></div>
+                  <div class="w-3.5 bg-violet rounded-t" style="height: 40%" title="Sun Resolved: 20"></div>
+                </div>
+                <span class="font-label text-label-md text-slate-grey">Sun</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Department-wise Statistics -->
+          <section class="lg:col-span-5 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col gap-5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-headline text-title-lg text-midnight-navy">Department-wise statistics</h2>
+              <span class="font-label text-label-md text-slate-grey">Active load</span>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-midnight-navy">Facilities &amp; HVAC</span>
+                  <span class="font-mono text-mono-md text-slate-grey tabular-nums">18 open · 3h 15m avg</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                  <div class="h-full bg-electric-blue rounded-full" style="width: 72%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-midnight-navy">IT Infrastructure</span>
+                  <span class="font-mono text-mono-md text-slate-grey tabular-nums">12 open · 2h 40m avg</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                  <div class="h-full bg-violet rounded-full" style="width: 54%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-midnight-navy">Campus Security</span>
+                  <span class="font-mono text-mono-md text-slate-grey tabular-nums">7 open · 1h 20m avg</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                  <div class="h-full bg-warning-amber rounded-full" style="width: 34%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-title text-title-md text-midnight-navy">Housekeeping</span>
+                  <span class="font-mono text-mono-md text-slate-grey tabular-nums">5 open · 4h 50m avg</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-surface-subtle overflow-hidden">
+                  <div class="h-full bg-success-green rounded-full" style="width: 24%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bottom Row: Recent Complaints + Pending Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Recent Complaints -->
+          <section class="lg:col-span-7 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-headline text-title-lg text-midnight-navy">Recent complaints</h2>
+              <a href="#" class="font-label text-label-lg text-electric-blue hover:text-electric-blue-hover">Open queue</a>
+            </div>
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface border border-outline rounded-md overflow-x-auto shadow-sm">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-subtle border-b border-outline">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 text-on-surface-subtle font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">ID</span>
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-on-surface-subtle font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">Complaint</span>
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-on-surface-subtle font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">Priority</span>
+                    </th>
+                    <th scope="col" class="px-4 py-3 text-on-surface-subtle font-label">
+                      <span data-design-text-token="label-md" class="text-label-md">Status</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  <tr class="hover:bg-cloud-white transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                      <span data-design-text-token="mono-md" class="text-mono-md">RX-2044</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="text-body-md text-midnight-navy font-medium">HVAC unit failure in Lab 3B</span>
+                        <span class="font-body text-body-sm text-slate-grey">Facilities · AI routed 6m ago</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">High</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Open</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-cloud-white transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                      <span data-design-text-token="mono-md" class="text-mono-md">RX-2043</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="text-body-md text-midnight-navy font-medium">Main Gate keycard reader offline</span>
+                        <span class="font-body text-body-sm text-slate-grey">Security · Assigned to R. Patel</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">High</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-electric-blue-container text-on-electric-blue-container font-label text-label-md">In progress</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-cloud-white transition-colors duration-state-change">
+                    <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                      <span data-design-text-token="mono-md" class="text-mono-md">RX-2041</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <div class="flex flex-col">
+                        <span data-design-text-token="body-md" class="text-body-md text-midnight-navy font-medium">North Dorm Wi-Fi packet loss</span>
+                        <span class="font-body text-body-sm text-slate-grey">IT Support · 3 duplicate reports merged</span>
+                      </div>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Medium</span>
+                    </td>
+                    <td class="px-4 py-3.5">
+                      <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-electric-blue-container text-on-electric-blue-container font-label text-label-md">In progress</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Pending Actions -->
+          <section class="lg:col-span-5 flex flex-col gap-3">
+            <h2 class="font-headline text-title-lg text-midnight-navy">Pending actions</h2>
+            <div class="flex flex-col gap-3">
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface border border-outline rounded-md p-4 shadow-sm flex flex-col gap-3">
+                <header class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-midnight-navy">Approve AI escalation for RX-2044</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-grey">Lab 3B temperature threshold exceeded (29°C)</p>
+                  </div>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-violet-container text-on-violet-container font-label text-label-sm">AI Flag</span>
+                </header>
+                <footer class="flex items-center justify-end gap-2">
+                  <button type="button" class="px-3 py-1.5 rounded bg-electric-blue text-on-electric-blue font-label text-label-md hover:bg-electric-blue-hover transition-colors duration-state-change">
+                    <span data-design-text-token="label-md">Approve dispatch</span>
+                  </button>
+                </footer>
+              </article>
+
+              <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface text-on-surface border border-outline rounded-md p-4 shadow-sm flex flex-col gap-3">
+                <header class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-midnight-navy">Merge duplicate Wi-Fi report RX-2042</h3>
+                    <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-grey">94% semantic similarity with RX-2041 (North Dorm)</p>
+                  </div>
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Duplicate</span>
+                </header>
+                <footer class="flex items-center justify-end gap-2">
+                  <button type="button" class="px-3 py-1.5 rounded bg-surface text-midnight-navy border border-outline font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change">
+                    <span data-design-text-token="label-md">Merge into RX-2041</span>
+                  </button>
+                </footer>
+              </article>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

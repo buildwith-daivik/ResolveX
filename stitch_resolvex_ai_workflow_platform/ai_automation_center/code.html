@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Automation Center — ResolveX</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#101827',
+        'on-midnight-navy': '#F8FAFC',
+        'midnight-navy-surface': '#1E293B',
+        'on-midnight-navy-surface': '#E2E8F0',
+        'midnight-navy-muted': '#94A3B8',
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'electric-blue-hover': '#1D4ED8',
+        'electric-blue-container': '#EEF0FF',
+        'on-electric-blue-container': '#002A78',
+        'violet': '#8B5CF6',
+        'on-violet': '#0A101A',
+        'violet-strong': '#6D3BD7',
+        'on-violet-strong': '#FFFFFF',
+        'violet-container': '#F6EDFF',
+        'on-violet-container': '#3C0091',
+        'cloud-white': '#F8FAFC',
+        'on-cloud-white': '#101827',
+        'surface': '#FFFFFF',
+        'on-surface': '#101827',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#334155',
+        'slate-grey': '#64748B',
+        'on-slate-grey': '#FFFFFF',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success-green': '#16A34A',
+        'on-success-green': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning-amber': '#F59E0B',
+        'on-warning-amber': '#101827',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-cloud-white text-on-cloud-white font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Midnight Navy Sidebar (Admin Shell) -->
+    <aside id="admin-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-midnight-navy text-on-midnight-navy min-h-[1024px] justify-between border-r border-midnight-navy-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-5">
+        <div class="flex items-center justify-between gap-2 px-2">
+          <a href="#" class="flex items-center gap-2.5">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#1E293B"></rect>
+              <path d="M9 9L23 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M23 9L9 23" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="9" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="9" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.5"></circle>
+            </svg>
+            <span class="font-headline text-title-lg text-on-midnight-navy tracking-tight">ResolveX</span>
+          </a>
+          <span class="px-2 py-0.5 rounded bg-midnight-navy-surface text-on-midnight-navy-surface font-label text-label-sm">Admin</span>
+        </div>
+
+        <nav class="flex flex-col gap-1" aria-label="Admin navigation">
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">inbox</span>
+              <span>All Complaints</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-midnight-navy-surface text-on-midnight-navy tabular-nums">
+              <span data-design-text-token="label-sm" class="text-label-sm">42</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">apartment</span>
+            <span>Departments</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">auto_awesome</span>
+            <span>AI Automation</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+            <span>Analytics</span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-midnight-navy-surface">
+        <div class="flex items-center gap-3 px-2 py-1.5">
+          <div class="w-9 h-9 rounded-full bg-violet-strong flex items-center justify-center text-on-violet-strong font-label text-label-md shrink-0">ER</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-midnight-navy truncate">Elena Rostova</span>
+            <span class="font-body text-body-sm text-midnight-navy-muted truncate">Operations Lead</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-outline px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="document.getElementById(&#39;admin-sidebar&#39;).classList.toggle(&#39;hidden&#39;);document.getElementById(&#39;admin-sidebar&#39;).classList.toggle(&#39;flex&#39;);" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline text-midnight-navy" aria-label="Toggle navigation">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-title-lg text-midnight-navy">AI Automation Center</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span data-component-id="badge-status-ai" data-component-type="badge" data-component-variant="status" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-container text-on-violet-container">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-md" class="text-label-md">AI Auto-Triage: Active</span>
+          </span>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-subtle border border-outline hover:bg-surface-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-electric-blue" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 lg:p-8 max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+        <!-- 4 Automation KPI Cards -->
+        <section aria-label="Automation metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">AI classifications (30d)</h2>
+              <span class="material-symbols-outlined text-violet-strong" aria-hidden="true">psychology</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">1,218</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-success-container">96.2% confidence avg</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">Auto-routed tickets</h2>
+              <span class="material-symbols-outlined text-electric-blue" aria-hidden="true">alt_route</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">94.8%</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-grey">Zero manual reassignment</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">Duplicates merged</h2>
+              <span class="material-symbols-outlined text-warning-amber" aria-hidden="true">content_copy</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">84</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-grey">Saved ~28h of triage</p>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface text-on-surface border border-outline rounded-md p-5 shadow-sm flex flex-col gap-2 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-slate-grey">SLA escalations</h2>
+              <span class="material-symbols-outlined text-success-green" aria-hidden="true">notifications_active</span>
+            </header>
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-midnight-navy tabular-nums">19</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-slate-grey">100% acknowledged on time</p>
+          </article>
+        </section>
+
+        <!-- Automation Rules with Enable/Disable Toggles -->
+        <section class="bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col gap-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <h2 class="font-headline text-title-lg text-midnight-navy">Automation rules &amp; workflows</h2>
+              <p class="font-body text-body-sm text-slate-grey">Toggle automated classification, routing, duplicate merging, reminders, and escalation policies.</p>
+            </div>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change shrink-0">
+              <span data-design-text-token="label-lg" class="text-label-lg">New rule</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Rule 1 -->
+            <div class="border border-outline rounded-md p-4 bg-cloud-white flex items-start justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-title text-title-md text-midnight-navy">AI Semantic Classification</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Enabled</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-subtle">Classifies issue category and urgency from text, photo, and voice transcripts.</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" checked class="sr-only peer" aria-label="Toggle AI Semantic Classification">
+                <span class="w-11 h-6 bg-outline-strong peer-checked:bg-electric-blue rounded-full relative transition-colors duration-state-change after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-0.5 after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></span>
+              </label>
+            </div>
+
+            <!-- Rule 2 -->
+            <div class="border border-outline rounded-md p-4 bg-cloud-white flex items-start justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-title text-title-md text-midnight-navy">Automatic Department Assignment</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Enabled</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-subtle">Routes classified tickets to Facilities, IT, Security, or Housekeeping with on-duty staff.</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" checked class="sr-only peer" aria-label="Toggle Automatic Department Assignment">
+                <span class="w-11 h-6 bg-outline-strong peer-checked:bg-electric-blue rounded-full relative transition-colors duration-state-change after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-0.5 after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></span>
+              </label>
+            </div>
+
+            <!-- Rule 3 -->
+            <div class="border border-outline rounded-md p-4 bg-cloud-white flex items-start justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-title text-title-md text-midnight-navy">Duplicate Complaint Detection</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Enabled</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-subtle">Flags &gt;90% semantic matches within the same building and links reporters to one thread.</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" checked class="sr-only peer" aria-label="Toggle Duplicate Complaint Detection">
+                <span class="w-11 h-6 bg-outline-strong peer-checked:bg-electric-blue rounded-full relative transition-colors duration-state-change after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-0.5 after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></span>
+              </label>
+            </div>
+
+            <!-- Rule 4 -->
+            <div class="border border-outline rounded-md p-4 bg-cloud-white flex items-start justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-title text-title-md text-midnight-navy">Automated SLA Reminders &amp; Escalations</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Enabled</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-subtle">Pings assignee at 75% SLA elapsed and escalates high-priority tickets to Operations Lead.</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" checked class="sr-only peer" aria-label="Toggle Automated SLA Reminders">
+                <span class="w-11 h-6 bg-outline-strong peer-checked:bg-electric-blue rounded-full relative transition-colors duration-state-change after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-0.5 after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></span>
+              </label>
+            </div>
+
+            <!-- Rule 5 (Disabled example) -->
+            <div class="border border-outline rounded-md p-4 bg-cloud-white flex items-start justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-title text-title-md text-midnight-navy">Auto-Close Resolved After 48h</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-sm">Disabled</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-subtle">Automatically archives resolved tickets if the reporter does not reopen within 48 hours.</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" class="sr-only peer" aria-label="Toggle Auto-Close Resolved">
+                <span class="w-11 h-6 bg-outline-strong peer-checked:bg-electric-blue rounded-full relative transition-colors duration-state-change after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-0.5 after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></span>
+              </label>
+            </div>
+
+            <!-- Rule 6 -->
+            <div class="border border-outline rounded-md p-4 bg-cloud-white flex items-start justify-between gap-4">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-title text-title-md text-midnight-navy">After-Hours Emergency Paging</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Enabled</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-subtle">Sends SMS alerts for water leaks, electrical faults, and security lockouts after 8:00 PM.</p>
+              </div>
+              <label class="inline-flex items-center cursor-pointer shrink-0">
+                <input type="checkbox" checked class="sr-only peer" aria-label="Toggle After-Hours Emergency Paging">
+                <span class="w-11 h-6 bg-outline-strong peer-checked:bg-electric-blue rounded-full relative transition-colors duration-state-change after:content-[&#39;&#39;] after:absolute after:top-0.5 after:left-0.5 after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5"></span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- Workflow Execution History -->
+        <section class="flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-headline text-title-lg text-midnight-navy">Workflow execution history</h2>
+            <span class="font-label text-label-md text-slate-grey">Live stream</span>
+          </div>
+
+          <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="bg-surface border border-outline rounded-md overflow-x-auto shadow-sm">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-surface-subtle border-b border-outline">
+                <tr>
+                  <th scope="col" class="px-4 py-3 text-on-surface-subtle font-label">
+                    <span data-design-text-token="label-md" class="text-label-md">Timestamp</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-on-surface-subtle font-label">
+                    <span data-design-text-token="label-md" class="text-label-md">Ticket</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-on-surface-subtle font-label">
+                    <span data-design-text-token="label-md" class="text-label-md">Workflow Action</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-on-surface-subtle font-label">
+                    <span data-design-text-token="label-md" class="text-label-md">Confidence</span>
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-on-surface-subtle font-label">
+                    <span data-design-text-token="label-md" class="text-label-md">Outcome</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline">
+                <tr class="hover:bg-cloud-white transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                    <span data-design-text-token="mono-md" class="text-mono-md">09:14:22</span>
+                  </td>
+                  <td class="px-4 py-3.5 font-mono text-electric-blue tabular-nums">
+                    <span data-design-text-token="mono-md" class="text-mono-md">RX-2044</span>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-midnight-navy">Classified as HVAC &amp; Thermal; assigned Facilities (David Park)</td>
+                  <td class="px-4 py-3.5 font-mono text-midnight-navy tabular-nums">98%</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Executed</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-cloud-white transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                    <span data-design-text-token="mono-md" class="text-mono-md">08:42:09</span>
+                  </td>
+                  <td class="px-4 py-3.5 font-mono text-electric-blue tabular-nums">
+                    <span data-design-text-token="mono-md" class="text-mono-md">RX-2043</span>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-midnight-navy">Escalated Main Gate reader outage to Campus Security lead</td>
+                  <td class="px-4 py-3.5 font-mono text-midnight-navy tabular-nums">95%</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-md">Executed</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-cloud-white transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                    <span data-design-text-token="mono-md" class="text-mono-md">08:26:41</span>
+                  </td>
+                  <td class="px-4 py-3.5 font-mono text-electric-blue tabular-nums">
+                    <span data-design-text-token="mono-md" class="text-mono-md">RX-2042</span>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-midnight-navy">Detected duplicate North Dorm Wi-Fi report; linked to RX-2041</td>
+                  <td class="px-4 py-3.5 font-mono text-midnight-navy tabular-nums">94%</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-violet-container text-on-violet-container font-label text-label-md">Merged</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-cloud-white transition-colors duration-state-change">
+                  <td class="px-4 py-3.5 font-mono text-slate-grey tabular-nums">
+                    <span data-design-text-token="mono-md" class="text-mono-md">07:55:10</span>
+                  </td>
+                  <td class="px-4 py-3.5 font-mono text-electric-blue tabular-nums">
+                    <span data-design-text-token="mono-md" class="text-mono-md">RX-2038</span>
+                  </td>
+                  <td class="px-4 py-3.5 font-body text-body-md text-midnight-navy">Sent automated 12h SLA reminder to Facilities queue</td>
+                  <td class="px-4 py-3.5 font-mono text-midnight-navy tabular-nums">100%</td>
+                  <td class="px-4 py-3.5">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Reminded</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+  </div>
+
+
+</body></html>

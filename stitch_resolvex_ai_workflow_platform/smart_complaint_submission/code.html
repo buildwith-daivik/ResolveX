@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report an Issue — ResolveX</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-navy': '#101827',
+        'on-midnight-navy': '#F8FAFC',
+        'midnight-navy-surface': '#1E293B',
+        'on-midnight-navy-surface': '#E2E8F0',
+        'midnight-navy-muted': '#94A3B8',
+        'electric-blue': '#2563EB',
+        'on-electric-blue': '#FFFFFF',
+        'electric-blue-hover': '#1D4ED8',
+        'electric-blue-container': '#EEF0FF',
+        'on-electric-blue-container': '#002A78',
+        'violet': '#8B5CF6',
+        'on-violet': '#0A101A',
+        'violet-strong': '#6D3BD7',
+        'on-violet-strong': '#FFFFFF',
+        'violet-container': '#F6EDFF',
+        'on-violet-container': '#3C0091',
+        'cloud-white': '#F8FAFC',
+        'on-cloud-white': '#101827',
+        'surface': '#FFFFFF',
+        'on-surface': '#101827',
+        'surface-subtle': '#F1F5F9',
+        'on-surface-subtle': '#334155',
+        'slate-grey': '#64748B',
+        'on-slate-grey': '#FFFFFF',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'success-green': '#16A34A',
+        'on-success-green': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#005320',
+        'warning-amber': '#F59E0B',
+        'on-warning-amber': '#101827',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#93000B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'headline-lg': ['30px', { lineHeight: '36px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-cloud-white text-on-cloud-white font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Midnight Navy Sidebar (User Shell) -->
+    <aside id="user-sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-midnight-navy text-on-midnight-navy min-h-[1024px] justify-between border-r border-midnight-navy-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-5">
+        <div class="flex items-center justify-between gap-2 px-2">
+          <a href="#" class="flex items-center gap-2.5">
+            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#1E293B"></rect>
+              <path d="M9 9L23 23" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"></path>
+              <path d="M23 9L9 23" stroke="#8B5CF6" stroke-width="2.5" stroke-linecap="round"></path>
+              <circle cx="9" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="9" r="2" fill="#F8FAFC"></circle>
+              <circle cx="9" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="23" cy="23" r="2" fill="#F8FAFC"></circle>
+              <circle cx="16" cy="16" r="2.75" fill="#2563EB" stroke="#F8FAFC" stroke-width="1.5"></circle>
+            </svg>
+            <span class="font-headline text-title-lg text-on-midnight-navy tracking-tight">ResolveX</span>
+          </a>
+        </div>
+
+        <nav class="flex flex-col gap-1" aria-label="User navigation">
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dashboard</span>
+            <span>Overview</span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assignment</span>
+              <span>My Complaints</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-midnight-navy-surface text-on-midnight-navy tabular-nums">
+              <span data-design-text-token="label-sm" class="text-label-sm">5</span>
+            </span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">add_circle</span>
+            <span>Report an Issue</span>
+          </a>
+          <a href="#" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+              <span>Notifications</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-midnight-navy-surface text-on-midnight-navy tabular-nums">
+              <span data-design-text-token="label-sm" class="text-label-sm">2</span>
+            </span>
+          </a>
+          <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-midnight-navy-surface hover:bg-midnight-navy-surface font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">person</span>
+            <span>Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-midnight-navy-surface">
+        <div class="flex items-center gap-3 px-2 py-1.5">
+          <div class="w-9 h-9 rounded-full bg-electric-blue flex items-center justify-center text-on-electric-blue font-label text-label-md shrink-0">ML</div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-title text-title-md text-on-midnight-navy truncate">Maya Lin</span>
+            <span class="font-body text-body-sm text-midnight-navy-muted truncate">North Hall · Apt 4B</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface border-b border-outline px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="document.getElementById(&#39;user-sidebar&#39;).classList.toggle(&#39;hidden&#39;);document.getElementById(&#39;user-sidebar&#39;).classList.toggle(&#39;flex&#39;);" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded border border-outline text-midnight-navy" aria-label="Toggle navigation">
+            <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+          </button>
+          <h1 class="font-headline text-title-lg text-midnight-navy">Report an Issue</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-subtle text-on-surface-subtle font-label text-label-md">
+            <span class="material-symbols-outlined text-label-md text-electric-blue" aria-hidden="true">apartment</span>
+            North Campus Residence
+          </span>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-subtle border border-outline hover:bg-surface-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-electric-blue"></span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 lg:p-8 max-w-[1360px] w-full mx-auto flex flex-col gap-6">
+        <div class="flex flex-col gap-1">
+          <h2 class="font-headline text-headline-md text-midnight-navy">Smart complaint submission</h2>
+          <p class="font-body text-body-md text-slate-grey">Describe the problem, attach a photo, or record a voice note. ResolveX AI classifies and routes it in real time.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: Submission Form -->
+          <form class="lg:col-span-7 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col gap-6" onsubmit="event.preventDefault(); document.getElementById(&#39;submit-feedback&#39;).classList.remove(&#39;hidden&#39;);">
+            <!-- Text Description -->
+            <div class="flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <label for="issue-desc" class="font-label text-label-lg text-midnight-navy">Issue description</label>
+                <span class="font-body text-body-sm text-slate-grey">AI reads this live</span>
+              </div>
+              <textarea id="issue-desc" rows="4" oninput="updateAiPreview(this.value)" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue" placeholder="Describe what happened, where it is, and how urgent it feels...">Water is dripping steadily from the ceiling pipe joint outside Room 412 in North Hall, leaving a damp stain on the acoustic tile.</textarea>
+            </div>
+
+            <!-- Voice Reporting Option -->
+            <div class="bg-cloud-white border border-outline rounded-md p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-electric-blue-container text-electric-blue flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">mic</span>
+                </div>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-md text-midnight-navy">Voice reporting</span>
+                  <span class="font-body text-body-sm text-slate-grey">Prefer speaking? Record a 30s voice note for auto-transcription.</span>
+                </div>
+              </div>
+              <button type="button" onclick="this.querySelector(&#39;span:last-child&#39;).textContent = &#39;Recording (0:04)...&#39;; this.classList.add(&#39;bg-error-container&#39;,&#39;text-on-error-container&#39;,&#39;border-error&#39;);" class="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded bg-surface text-midnight-navy border border-outline font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">graphic_eq</span>
+                <span>Record voice note</span>
+              </button>
+            </div>
+
+            <!-- Image Upload -->
+            <div class="flex flex-col gap-2">
+              <span class="font-label text-label-lg text-midnight-navy">Photo evidence (optional)</span>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label class="border border-dashed border-outline-strong rounded-md p-4 flex flex-col items-center justify-center gap-2 text-center bg-cloud-white hover:bg-surface-subtle cursor-pointer transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-electric-blue text-headline-md" aria-hidden="true">add_photo_alternate</span>
+                  <span class="font-label text-label-md text-midnight-navy">Upload another photo</span>
+                  <span class="font-body text-body-sm text-slate-grey">PNG or JPG up to 10 MB</span>
+                  <input type="file" accept="image/*" class="hidden">
+                </label>
+
+                <div class="border border-outline rounded-md p-3 bg-surface flex items-center gap-3">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBiKCu4rFNOX-dtyzo8Qo5MIDuYzGSt8wi0AahqbUPzUnIFeFwuJdTx2r7TbPrGVYAkmr0NMvhcgIu6NFxoZaHet2Spq39dS6bUavHWlj4X7APxioO1IiM3D7iD1LzhncmnV0JFS-WRWlTshpsMmvVLln8rsUCCTsRZkHBdrYz2EImmjduz16UoBpmj09poljysWSQzNa8QgNpU__9ARP2HYvZAw2IlLbzTpJuwjq5CBnqQzOK8-QlQrQ" alt="Uploaded ceiling pipe leak photo" class="w-20 h-16 object-cover rounded shrink-0">
+                  <div class="flex flex-col min-w-0 gap-0.5">
+                    <span class="font-label text-label-md text-midnight-navy truncate">hallway_pipe_leak.jpg</span>
+                    <span class="font-body text-body-sm text-slate-grey tabular-nums">1.8 MB · Scanned</span>
+                    <span class="font-label text-label-md text-on-success-container">Water damage detected</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Location & Department Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label for="location-field" class="font-label text-label-lg text-midnight-navy">Location</label>
+                <input id="location-field" type="text" value="North Hall · Floor 4, Room 412" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="department-field" class="font-label text-label-lg text-midnight-navy">Department</label>
+                <select id="department-field" class="w-full rounded border-outline-strong bg-surface text-on-surface font-body text-body-md focus:border-electric-blue focus:ring-electric-blue">
+                  <option selected>Auto-assign via AI (Facilities)</option>
+                  <option>Facilities &amp; Maintenance</option>
+                  <option>IT Infrastructure</option>
+                  <option>Campus Security</option>
+                  <option>Housekeeping</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Submit Action -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-outline">
+              <span class="font-body text-body-sm text-slate-grey">Instant tracking ID generated on submit</span>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change shrink-0 whitespace-nowrap">
+                <span data-design-text-token="label-lg" class="text-label-lg">Submit complaint</span>
+              </button>
+            </div>
+
+            <div id="submit-feedback" class="hidden rounded-md bg-success-container text-on-success-container px-4 py-3 font-body text-body-md">
+              Complaint <span class="font-mono text-mono-md">RX-2045</span> submitted and routed to Facilities &amp; Maintenance.
+            </div>
+          </form>
+
+          <!-- Right: Live AI Analysis Preview -->
+          <aside class="lg:col-span-5 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col gap-5">
+            <div class="flex items-center justify-between gap-2 pb-4 border-b border-outline">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-md bg-violet-container text-violet-strong flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                </div>
+                <div class="flex flex-col">
+                  <h3 class="font-title text-title-md text-midnight-navy">AI Analysis Preview</h3>
+                  <span class="font-body text-body-sm text-slate-grey">Live classification &amp; routing</span>
+                </div>
+              </div>
+              <span data-component-id="badge-status-ai" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-violet-container text-on-violet-container shrink-0 whitespace-nowrap">
+                <span data-design-text-token="label-md" class="text-label-md tabular-nums">96% match</span>
+              </span>
+            </div>
+
+            <div class="flex flex-col gap-4">
+              <div class="bg-cloud-white border border-outline rounded-md p-4 flex flex-col gap-1">
+                <span class="font-label text-label-md text-slate-grey">Detected category</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span id="ai-category" class="font-title text-title-md text-midnight-navy">Plumbing &amp; Water Leak</span>
+                  <span class="material-symbols-outlined text-violet-strong" aria-hidden="true">water_damage</span>
+                </div>
+              </div>
+
+              <div class="bg-cloud-white border border-outline rounded-md p-4 flex flex-col gap-1.5">
+                <span class="font-label text-label-md text-slate-grey">AI-generated priority</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span id="ai-priority" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-md">High priority</span>
+                  <span class="font-body text-body-sm text-slate-grey tabular-nums">SLA target: 2h</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-subtle">Active water leak near ceiling tiles risks structural and electrical damage.</p>
+              </div>
+
+              <div class="bg-cloud-white border border-outline rounded-md p-4 flex flex-col gap-1">
+                <span class="font-label text-label-md text-slate-grey">Suggested department</span>
+                <div class="flex items-center justify-between gap-2">
+                  <span id="ai-dept" class="font-title text-title-md text-midnight-navy">Facilities &amp; Maintenance</span>
+                  <span class="font-label text-label-md text-electric-blue">Auto-assign</span>
+                </div>
+                <span class="font-body text-body-sm text-slate-grey">On-duty plumber: David Park</span>
+              </div>
+
+              <div class="bg-success-container/60 border border-outline rounded-md p-3.5 flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-on-success-container" aria-hidden="true">verified</span>
+                <span class="font-body text-body-sm text-on-success-container">Duplicate check clear: no active leak tickets in North Hall Floor 4.</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+  </div>
+
+  <script>
+    function updateAiPreview(text) {
+      var lower = text.toLowerCase();
+      var cat = document.getElementById('ai-category');
+      var dept = document.getElementById('ai-dept');
+      var prio = document.getElementById('ai-priority');
+      if (lower.includes('wifi') || lower.includes('network') || lower.includes('internet')) {
+        cat.textContent = 'Network & Wi-Fi Connectivity';
+        dept.textContent = 'IT Infrastructure';
+        prio.textContent = 'Medium priority';
+      } else if (lower.includes('lock') || lower.includes('badge') || lower.includes('gate')) {
+        cat.textContent = 'Access Control & Security';
+        dept.textContent = 'Campus Security';
+        prio.textContent = 'High priority';
+      } else {
+        cat.textContent = 'Plumbing & Water Leak';
+        dept.textContent = 'Facilities & Maintenance';
+        prio.textContent = 'High priority';
+      }
+    }
+  </script>
+
+
+</body></html>
