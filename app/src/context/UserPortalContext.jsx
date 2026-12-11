@@ -1,65 +1,223 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+
 import {
-  INITIAL_ACTIVITIES,
-  INITIAL_COMPLAINTS,
-  INITIAL_NOTIFICATIONS,
-  INITIAL_USER_PROFILE,
-} from '../data/userPortalData';
-import { analyzeComplaintText } from '../utils/aiTriage';
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
+import { useAuth } from './AuthContext';
+
+import { supabase } from '../supabaseClient';
 
 const UserPortalContext = createContext(null);
+const EMPTY_PROFILE = { id: '', name: '', firstName: 'there', initials: 'RX', email: '', phone: '', role: 'user', organization: '', building: '', unit: '', locationLabel: '', memberSince: 'your account' };
 
-const VALID_STATUSES = ['Pending', 'In progress', 'Resolved'];
+// Convert database records into the format used by the existing UI.
+function mapDatabaseComplaint(row) {
+  const createdAt = new Date(row.created_at);
 
-function getMaxNumericComplaintId(complaints) {
-  return complaints.reduce((highest, item) => {
-    const numeric = Number.parseInt(String(item.id).replace(/\D/g, ''), 10);
-    return Number.isNaN(numeric) ? highest : Math.max(highest, numeric);
-  }, 2041);
-}
-
-function buildStatusTimeline(existingTimeline, nextStatus, detailNote) {
-  const stepStateByStatus = {
-    Pending: ['completed', 'completed', 'active', 'pending', 'pending'],
-    'In progress': ['completed', 'completed', 'completed', 'active', 'pending'],
-    Resolved: ['completed', 'completed', 'completed', 'completed', 'completed'],
-  };
-  const states = stepStateByStatus[nextStatus] ?? stepStateByStatus.Pending;
-
-  return existingTimeline.map((step, index) => {
-    const nextState = states[index] ?? step.state;
-    if (nextStatus === 'Resolved' && index === existingTimeline.length - 1 && detailNote) {
-      return { ...step, state: nextState, detail: detailNote };
-    }
-    if (nextStatus !== 'Resolved' && index === existingTimeline.length - 1 && step.state === 'completed') {
-      return { ...step, state: nextState, detail: 'Pending completion sign-off' };
-    }
-    return { ...step, state: nextState };
+  const formattedDate = createdAt.toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
+
+  const statusMap = {
+    Open: 'Pending',
+    'In progress': 'In progress',
+    Resolved: 'Resolved',
+    Rejected: 'Rejected',
+  };
+
+  return {
+    id: row.ticket_code || row.id,
+    databaseId: row.id,
+    title: row.title,
+    shortTitle: row.title,
+    description: row.description,
+    reportedMeta: `Reported ${formattedDate}`,
+    location: row.location || 'Not specified',
+    category: row.category || 'Other',
+    department: row.department || 'Unassigned',
+    assignedStaff: '',
+    status: statusMap[row.status] || row.status,
+    priority: `${row.priority || 'Medium'} priority`,
+    aiRouted: false,
+    aiConfidence: row.ai_confidence || 0,
+    slaRemaining: 'Pending',
+    createdAt: formattedDate,
+    attachments: row.attachments || [],
+    timeline: [],
+    resolution: {
+      stage: statusMap[row.status] || row.status,
+      summary: row.ai_summary || 'No resolution update yet.',
+      estimatedResolution: 'To be updated',
+    },
+    comments: [],
+  };
 }
 
-/**
- * Shared state provider for the ResolveX User Portal screens.
- */
 export function UserPortalProvider({ children }) {
-  const [userProfile, setUserProfile] = useState(INITIAL_USER_PROFILE);
-  const [complaints, setComplaints] = useState(INITIAL_COMPLAINTS);
-  const [activities, setActivities] = useState(INITIAL_ACTIVITIES);
-  const [notifications, setNotifications] = useState(INITIAL_NOTIFICATIONS);
+  const [userProfile, setUserProfile] = useState(EMPTY_PROFILE);
+  const { user } = useAuth();
 
-  const complaintsRef = useRef(INITIAL_COMPLAINTS);
-  const nextTicketNumberRef = useRef(getMaxNumericComplaintId(INITIAL_COMPLAINTS));
-  const uidCounterRef = useRef(0);
+  const [complaints, setComplaints] = useState([]);
+  const [complaintsLoading, setComplaintsLoading] = useState(true);
+  const [complaintsError, setComplaintsError] = useState('');
 
-  const createUniqueKey = useCallback((prefix) => {
-    uidCounterRef.current += 1;
-    return `${prefix}-${Date.now()}-${uidCounterRef.current}`;
-  }, []);
+  const [activities, setActivities] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(true);
+  const [notificationsError, setNotificationsError] = useState('');
+
+  const complaintsRef = useRef([]);
+
+  // Fetch the signed-in user's complaints from Supabase.
+  const fetchComplaints = useCallback(async () => {
+    setComplaintsLoading(true);
+    setComplaintsError('');
+
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError) throw userError;
+
+      const currentUser = userData.user;
+
+      if (!currentUser) {
+        complaintsRef.current = [];
+        setComplaints([]);
+        return;
+      }
+
+      if (user && currentUser.id !== user.id) throw new Error('Authenticated account changed. Please reload.');
+
+      const { data, error } = await supabase
+        .from('complaints')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+
+      const mappedComplaints = (data || []).map(mapDatabaseComplaint);
+
+      complaintsRef.current = mappedComplaints;
+      setComplaints(mappedComplaints);
+      if (mappedComplaints.length) {
+        const { data: historyRows, error: historyError } = await supabase
+          .from('complaint_status_history').select('complaint_id,new_status,created_at')
+          .in('complaint_id', mappedComplaints.map((item) => item.databaseId))
+          .order('created_at', { ascending: false }).limit(10);
+        if (historyError) console.error('Activity loading error:', historyError);
+        else setActivities((historyRows || []).map((row) => {
+          const ticket = mappedComplaints.find((item) => item.databaseId === row.complaint_id);
+          return { id: `${row.complaint_id}-${row.created_at}`, type: row.new_status === 'Resolved' ? 'resolved' : 'comment',
+            complaintId: ticket?.id, message: `${ticket?.id || 'Complaint'} status changed to ${row.new_status}`,
+            meta: new Date(row.created_at).toLocaleString() };
+        }));
+      } else setActivities([]);
+    } catch (error) {
+      console.error('Fetch complaints error:', error);
+      setComplaintsError(
+        error.message || 'Unable to load your complaints.'
+      );
+    } finally {
+      setComplaintsLoading(false);
+    }
+  }, [user]);
+
+  const loadUserData = useCallback(async () => {
+    if (!user) return;
+    setNotificationsLoading(true);
+    setNotificationsError('');
+    try {
+    const [profileResult, notificationResult] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', user.id).single(),
+      supabase.from('notifications').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+    ]);
+    if (profileResult.error) console.error('Profile loading error:', profileResult.error);
+    else {
+      const row = profileResult.data;
+      const metadata = user.user_metadata || {};
+      const name = metadata.full_name || user.email?.split('@')[0] || 'User';
+      const organization = metadata.organization || '';
+      const building = metadata.building || '';
+      const unit = metadata.unit || '';
+      setUserProfile((prev) => ({
+        ...prev, id: user.id, name, firstName: name.split(/\s+/)[0],
+        initials: name.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase(),
+        email: user.email || '', role: row.role || 'user', organization, phone: metadata.phone || '',
+        building, unit, locationLabel: [building, unit].filter(Boolean).join(' · ') || '',
+        memberSince: user.created_at ? new Date(user.created_at).toLocaleDateString() : 'your account',
+      }));
+    }
+    if (notificationResult.error) {
+      setNotificationsError(notificationResult.error.message);
+      setNotifications([]);
+    } else setNotifications((notificationResult.data || []).map((item) => ({
+      id: item.id, complaintId: item.complaint_id, title: item.title, detail: item.detail,
+      timestamp: new Date(item.created_at).toLocaleString(), type: item.type, read: item.read,
+    })));
+    } catch (error) {
+      setNotificationsError(error.message || 'Unable to load notifications.');
+      setNotifications([]);
+    } finally {
+      setNotificationsLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) {
+      setComplaints([]);
+      setNotifications([]);
+      setNotificationsLoading(false);
+      setActivities([]);
+      setUserProfile(EMPTY_PROFILE);
+      setComplaintsLoading(false);
+      return undefined;
+    }
+
+    fetchComplaints();
+    loadUserData();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event) => {
+        if (
+          event === 'SIGNED_IN' ||
+          event === 'SIGNED_OUT' ||
+          event === 'TOKEN_REFRESHED'
+        ) {
+          fetchComplaints();
+          loadUserData();
+        }
+      }
+    );
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, [fetchComplaints, loadUserData, user]);
 
   const kpis = useMemo(() => {
-    const pending = complaints.filter((item) => item.status === 'Pending').length;
-    const inProgress = complaints.filter((item) => item.status === 'In progress').length;
-    const resolved = complaints.filter((item) => item.status === 'Resolved').length;
+    const pending = complaints.filter(
+      (item) => item.status === 'Pending'
+    ).length;
+
+    const inProgress = complaints.filter(
+      (item) => item.status === 'In progress'
+    ).length;
+
+    const resolved = complaints.filter(
+      (item) => item.status === 'Resolved'
+    ).length;
 
     return {
       total: complaints.length,
@@ -67,290 +225,97 @@ export function UserPortalProvider({ children }) {
       inProgress,
       resolved,
       activeCount: pending + inProgress,
-      avgResolution: '4h 10m',
+      avgResolution: '—',
     };
   }, [complaints]);
 
   const unreadNotificationCount = useMemo(
     () => notifications.filter((item) => !item.read).length,
-    [notifications],
-  );
-
-  const submitComplaint = useCallback(
-    ({ title, description, category, location, department = 'auto', attachments = [] } = {}) => {
-      const trimmedDesc = String(description ?? '').trim();
-      if (!trimmedDesc) return null;
-
-      const trimmedLocation = String(location ?? '').trim() || userProfile.locationLabel;
-      const currentComplaints = complaintsRef.current;
-      const triageText = title ? `${String(title).trim()}. ${trimmedDesc}` : trimmedDesc;
-      const triage = analyzeComplaintText(triageText, department, currentComplaints);
-
-      nextTicketNumberRef.current = Math.max(
-        nextTicketNumberRef.current,
-        getMaxNumericComplaintId(currentComplaints),
-      ) + 1;
-      const nextId = `RX-${nextTicketNumberRef.current}`;
-
-      const explicitTitle = String(title ?? '').trim();
-      const firstSentence = explicitTitle || trimmedDesc.split(/[.!?\r\n]/)[0]?.trim() || triage.category;
-      const shortTitle =
-        firstSentence.length > 52 ? `${firstSentence.slice(0, 49)}...` : firstSentence;
-
-      const resolvedCategory =
-        category && category !== 'auto' ? String(category).trim() : triage.category;
-
-      const newComplaint = {
-        id: nextId,
-        title: firstSentence,
-        shortTitle,
-        description: trimmedDesc,
-        reportedMeta: `Reported just now · ${trimmedLocation}`,
-        location: trimmedLocation,
-        category: resolvedCategory,
-        department: triage.suggestedDepartment,
-        assignedStaff: triage.isAutoAssigned
-          ? `${triage.onDutyStaff} · Assigned`
-          : 'Awaiting technician pickup',
-        status: triage.isAutoAssigned ? 'In progress' : 'Pending',
-        priority: triage.priority,
-        aiRouted: triage.isAutoAssigned,
-        aiConfidence: triage.confidence,
-        slaRemaining: `${triage.slaTarget} remaining`,
-        createdAt: 'Just now',
-        attachments,
-        timeline: [
-          {
-            id: 'step-1',
-            title: 'Issue reported',
-            detail: `Just now · Submitted by ${userProfile.name}`,
-            state: 'completed',
-            kind: 'reported',
-          },
-          {
-            id: 'step-2',
-            title: 'AI triaged & categorized',
-            detail: `Just now · Routed to ${triage.suggestedDepartment}`,
-            state: 'completed',
-            kind: 'ai',
-          },
-          {
-            id: 'step-3',
-            title: triage.isAutoAssigned ? 'Staff assigned' : 'Staff assignment',
-            detail: triage.isAutoAssigned
-              ? `Just now · ${triage.onDutyStaff} notified`
-              : `Queued for ${triage.suggestedDepartment}`,
-            state: triage.isAutoAssigned ? 'completed' : 'active',
-            kind: 'assigned',
-          },
-          {
-            id: 'step-4',
-            title: 'On-site inspection',
-            detail: `Target SLA: ${triage.slaTarget}`,
-            state: triage.isAutoAssigned ? 'active' : 'pending',
-            kind: 'progress',
-          },
-          {
-            id: 'step-5',
-            title: 'Resolution verification',
-            detail: 'Pending completion sign-off',
-            state: 'pending',
-            kind: 'verification',
-          },
-        ],
-        resolution: {
-          stage: triage.isAutoAssigned ? 'Dispatched' : 'Queued',
-          summary: triage.rationale,
-          estimatedResolution: `Within ${triage.slaTarget}`,
-        },
-        comments: [
-          {
-            id: `c-${nextId}-1`,
-            author: 'ResolveX AI',
-            initials: 'AI',
-            role: 'AI Triage',
-            authorType: 'ai',
-            timestamp: 'Just now',
-            body: `Classified as ${resolvedCategory} (${triage.priority}) with ${triage.confidence}% confidence and routed to ${triage.suggestedDepartment}.`,
-          },
-        ],
-      };
-
-      const nextComplaints = [newComplaint, ...currentComplaints];
-      complaintsRef.current = nextComplaints;
-      setComplaints(nextComplaints);
-
-      setActivities((prev) => [
-        {
-          id: createUniqueKey('act'),
-          type: 'ai',
-          complaintId: nextId,
-          message: `AI routed ${nextId} to ${triage.suggestedDepartment}`,
-          meta: `Just now · Confidence ${triage.confidence}%`,
-        },
-        ...prev,
-      ]);
-
-      setNotifications((prev) => [
-        {
-          id: createUniqueKey('notif'),
-          complaintId: nextId,
-          title: `Complaint ${nextId} submitted`,
-          detail: `Routed to ${triage.suggestedDepartment} (${triage.priority}).`,
-          timestamp: 'Just now',
-          type: 'ai',
-          read: false,
-        },
-        ...prev,
-      ]);
-
-      return newComplaint;
-    },
-    [createUniqueKey, userProfile.locationLabel, userProfile.name],
+    [notifications]
   );
 
   const addComplaintComment = useCallback(
-    (complaintId, body) => {
+    async (complaintId, body) => {
       const trimmed = String(body ?? '').trim();
       if (!trimmed) return null;
 
-      const exists = complaintsRef.current.some((item) => item.id === complaintId);
-      if (!exists) return null;
+      const complaint = complaintsRef.current.find(
+        (item) => item.id === complaintId
+      );
+      if (!complaint || !user) return null;
+
+      const { data, error } = await supabase.from('complaint_comments').insert({
+        complaint_id: complaint.databaseId, author_id: user.id, body: trimmed,
+      }).select('*').single();
+      if (error) throw error;
 
       const newComment = {
-        id: createUniqueKey(`c-${complaintId}`),
+        id: data.id,
         author: userProfile.name,
         initials: userProfile.initials,
         role: 'Reporter',
         authorType: 'user',
-        timestamp: 'Just now',
+        timestamp: new Date(data.created_at).toLocaleString(),
         body: trimmed,
       };
 
       const nextComplaints = complaintsRef.current.map((item) =>
         item.id === complaintId
-          ? { ...item, comments: [newComment, ...item.comments] }
-          : item,
+          ? { ...item, comments: [newComment, ...(item.comments || [])] }
+          : item
       );
+
       complaintsRef.current = nextComplaints;
       setComplaints(nextComplaints);
-
-      setActivities((prev) => [
-        {
-          id: createUniqueKey('act'),
-          type: 'comment',
-          complaintId,
-          message: `Update posted on ${complaintId}`,
-          meta: `Just now · By ${userProfile.name}`,
-        },
-        ...prev,
-      ]);
 
       return newComment;
     },
-    [createUniqueKey, userProfile.initials, userProfile.name],
+    [user, userProfile.name, userProfile.initials]
   );
 
-  const updateComplaintStatus = useCallback(
-    (complaintId, nextStatus, resolutionSummary) => {
-      if (!VALID_STATUSES.includes(nextStatus)) return false;
-
-      const target = complaintsRef.current.find((item) => item.id === complaintId);
-      if (!target) return false;
-
-      const nextComplaints = complaintsRef.current.map((item) => {
-        if (item.id !== complaintId) return item;
-
-        let nextSlaRemaining = item.slaRemaining;
-        if (nextStatus === 'Resolved') {
-          nextSlaRemaining = 'Met';
-        } else if (item.slaRemaining === 'Met' || String(item.slaRemaining).startsWith('Met')) {
-          nextSlaRemaining = item.priority === 'High priority' ? '2h remaining' : '4h remaining';
-        }
-
-        let nextEstimatedResolution = item.resolution.estimatedResolution;
-        if (nextStatus === 'Resolved') {
-          nextEstimatedResolution = 'Completed just now';
-        } else if (String(item.resolution.estimatedResolution).startsWith('Completed')) {
-          nextEstimatedResolution = 'Updated ETA pending';
-        }
-
-        return {
-          ...item,
-          status: nextStatus,
-          slaRemaining: nextSlaRemaining,
-          timeline: buildStatusTimeline(
-            item.timeline,
-            nextStatus,
-            resolutionSummary ? `Just now · ${resolutionSummary}` : undefined,
-          ),
-          resolution: {
-            ...item.resolution,
-            stage: nextStatus === 'Resolved' ? 'Resolved' : nextStatus,
-            summary: resolutionSummary || item.resolution.summary,
-            estimatedResolution: nextEstimatedResolution,
-          },
-        };
-      });
-
-      complaintsRef.current = nextComplaints;
-      setComplaints(nextComplaints);
-
-      const activityType = nextStatus === 'Resolved' ? 'resolved' : 'assignment';
-      setActivities((prev) => [
-        {
-          id: createUniqueKey('act'),
-          type: activityType,
-          complaintId,
-          message: `${complaintId} marked ${nextStatus}`,
-          meta: resolutionSummary ? `Just now · ${resolutionSummary}` : 'Just now',
-        },
-        ...prev,
-      ]);
-
-      setNotifications((prev) => [
-        {
-          id: createUniqueKey('notif'),
-          complaintId,
-          title: `${complaintId} status updated to ${nextStatus}`,
-          detail: resolutionSummary || 'Ticket status updated in the ResolveX workflow.',
-          timestamp: 'Just now',
-          type: activityType,
-          read: false,
-        },
-        ...prev,
-      ]);
-
-      return true;
-    },
-    [createUniqueKey],
-  );
-
-  const markNotificationRead = useCallback((notificationId) => {
+  const markNotificationRead = useCallback(async (notificationId) => {
+    const { error } = await supabase.from('notifications').update({ read: true }).eq('id', notificationId).eq('user_id', user.id).select('id').single();
+    if (error) throw error;
     setNotifications((prev) =>
-      prev.map((item) => (item.id === notificationId ? { ...item, read: true } : item)),
+      prev.map((item) =>
+        item.id === notificationId ? { ...item, read: true } : item
+      )
     );
-  }, []);
+  }, [user]);
 
-  const markAllNotificationsRead = useCallback(() => {
-    setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
-  }, []);
+  const markAllNotificationsRead = useCallback(async () => {
+    const { error } = await supabase.from('notifications').update({ read: true }).eq('user_id', user.id).eq('read', false);
+    if (error) throw error;
+    setNotifications((prev) =>
+      prev.map((item) => ({ ...item, read: true }))
+    );
+  }, [user]);
 
-  const updateUserProfile = useCallback((updates) => {
+  const updateUserProfile = useCallback(async (updates) => {
+    const authUpdates = { data: {
+      full_name: updates.name, organization: updates.organization,
+      phone: updates.phone, building: updates.building, unit: updates.unit,
+    } };
+    if (updates.email && updates.email !== user?.email) authUpdates.email = updates.email;
+    const { error } = await supabase.auth.updateUser(authUpdates);
+    if (error) throw error;
     setUserProfile((prev) => ({ ...prev, ...updates }));
-  }, []);
+  }, [user]);
 
   const value = useMemo(
     () => ({
       userProfile,
       complaints,
+      complaintsLoading,
+      complaintsError,
+      refreshComplaints: fetchComplaints,
       activities,
       notifications,
+      notificationsLoading,
+      notificationsError,
       kpis,
       unreadNotificationCount,
-      submitComplaint,
       addComplaintComment,
-      updateComplaintStatus,
       markNotificationRead,
       markAllNotificationsRead,
       updateUserProfile,
@@ -358,29 +323,37 @@ export function UserPortalProvider({ children }) {
     [
       userProfile,
       complaints,
+      complaintsLoading,
+      complaintsError,
+      fetchComplaints,
       activities,
       notifications,
+      notificationsLoading,
+      notificationsError,
       kpis,
       unreadNotificationCount,
-      submitComplaint,
       addComplaintComment,
-      updateComplaintStatus,
       markNotificationRead,
       markAllNotificationsRead,
       updateUserProfile,
-    ],
+    ]
   );
 
-  return <UserPortalContext.Provider value={value}>{children}</UserPortalContext.Provider>;
+  return (
+    <UserPortalContext.Provider value={value}>
+      {children}
+    </UserPortalContext.Provider>
+  );
 }
 
-/**
- * Hook for accessing ResolveX User Portal state and actions.
- */
 export function useUserPortal() {
   const context = useContext(UserPortalContext);
+
   if (!context) {
-    throw new Error('useUserPortal must be used within a UserPortalProvider');
+    throw new Error(
+      'useUserPortal must be used within a UserPortalProvider'
+    );
   }
+
   return context;
 }

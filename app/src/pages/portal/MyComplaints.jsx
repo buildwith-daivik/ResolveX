@@ -10,7 +10,7 @@ const STATUS_OPTIONS = ['All', 'Pending', 'In progress', 'Resolved'];
  * My Complaints directory (/complaints) with search by title/ID and filters for status and category.
  */
 export default function MyComplaints() {
-  const { complaints, kpis } = useUserPortal();
+  const { complaints, kpis, complaintsLoading, complaintsError, refreshComplaints } = useUserPortal();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -63,6 +63,8 @@ export default function MyComplaints() {
           <span className="text-label-lg">Report an Issue</span>
         </Link>
       </section>
+      {complaintsError && <div role="alert" className="flex items-center justify-between gap-3 text-error"><span>{complaintsError}</span><button type="button" onClick={refreshComplaints}>Retry</button></div>}
+      {complaintsLoading && <p role="status">Loading complaints…</p>}
 
       {/* Search & Filter Controls */}
       <section

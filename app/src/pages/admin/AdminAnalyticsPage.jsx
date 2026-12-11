@@ -1,115 +1,55 @@
+import { useEffect, useMemo, useState } from 'react';
 import AdminKpiCard from '../../components/admin/AdminKpiCard';
 import AdminGroupedBarChart from '../../components/admin/AdminGroupedBarChart';
 import AdminProgressList from '../../components/admin/AdminProgressList';
-import AdminResolutionLineChart from '../../components/admin/AdminResolutionLineChart';
-import {
-  ANALYTICS_KPIS,
-  COMMON_ISSUE_CATEGORIES,
-  DEPARTMENT_SLA_PERFORMANCE,
-  PRIORITY_DISTRIBUTION,
-  SIX_MONTH_VOLUME_DATA,
-} from '../../data/adminMockData';
+import { supabase } from '../../supabaseClient';
 
-/**
- * Analytics Dashboard (/admin/analytics) matching Stitch analytics_dashboard/code.html.
- */
 export default function AdminAnalyticsPage() {
-  return (
-    <>
-      {/* Top Performance Metrics */}
-      <section
-        aria-label="Resolution performance"
-        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch"
-      >
-        {ANALYTICS_KPIS.map((kpi) => (
-          <AdminKpiCard
-            key={kpi.id}
-            label={kpi.label}
-            value={kpi.value}
-            subtitle={kpi.subtitle}
-            subtitleTone={kpi.subtitleTone}
-            iconName={kpi.iconName}
-            iconColor={kpi.iconColor}
-          />
-        ))}
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [monthAnchor] = useState(() => new Date());
+  useEffect(() => {
+    supabase.from('complaints').select('category,priority,status,created_at')
+      .order('created_at', { ascending: false }).then(({ data, error: queryError }) => {
+        if (queryError) setError(queryError.message); else setRows(data || []);
+        setLoading(false);
+      });
+  }, []);
+  const stats = useMemo(() => {
+    const resolved = rows.filter((row) => row.status === 'Resolved').length;
+    const now = monthAnchor;
+    const months = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1);
+      const records = rows.filter((row) => {
+        const created = new Date(row.created_at);
+        return created.getFullYear() === date.getFullYear() && created.getMonth() === date.getMonth();
+      });
+      return { label: date.toLocaleDateString(undefined, { month: 'short' }), primaryCount: records.length,
+        secondaryCount: records.filter((row) => row.status === 'Resolved').length };
+    });
+    const max = Math.max(1, ...months.map((item) => item.primaryCount));
+    months.forEach((item) => { item.primaryPct = item.primaryCount ? Math.max(8, item.primaryCount / max * 100) : 0; item.secondaryPct = item.secondaryCount ? Math.max(6, item.secondaryCount / max * 100) : 0; });
+    const groups = (key) => Object.entries(rows.reduce((acc, row) => { const label = row[key] || 'Unspecified'; acc[label] = (acc[label] || 0) + 1; return acc; }, {})).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const toItems = (pairs) => { const peak = Math.max(1, ...pairs.map(([, n]) => n)); return pairs.map(([name, n], i) => ({ name, meta: `${n} complaints`, percent: Math.round(n / peak * 100), barColor: ['bg-electric-blue', 'bg-violet', 'bg-warning-amber', 'bg-success-green'][i % 4] })); };
+    return { resolved, rate: rows.length ? Math.round(resolved / rows.length * 100) : 0, months, categories: toItems(groups('category')), priorities: toItems(groups('priority')) };
+  }, [rows, monthAnchor]);
+  return <>
+    {error && <p role="alert" className="text-error">Unable to load analytics: {error}</p>}
+    {loading ? <p role="status">Loading analytics…</p> : <>
+      <section aria-label="Complaint metrics" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <AdminKpiCard label="Total complaints" value={rows.length} subtitle="All records" iconName="analytics" />
+        <AdminKpiCard label="Resolved" value={stats.resolved} subtitle="Marked resolved" iconName="resolved" iconColor="text-success-green" />
+        <AdminKpiCard label="Resolution rate" value={`${stats.rate}%`} subtitle="Resolved / total" iconName="verified" iconColor="text-violet-strong" />
+        <AdminKpiCard label="Average resolution" value="Unavailable" subtitle="No resolution timestamp field" iconName="schedule" iconColor="text-violet-strong" />
       </section>
-
-      {/* Row 1: Complaints Over Time + Resolution Time Trends */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7">
-          <AdminGroupedBarChart
-            title="Complaints over time (6 months)"
-            subtitle="Monthly volume vs. resolved tickets"
-            data={SIX_MONTH_VOLUME_DATA}
-            primaryLabel="Reported"
-            secondaryLabel="Resolved"
-            primaryBarClass="bg-electric-blue"
-            secondaryBarClass="bg-success-green"
-          />
-        </div>
-
-        <AdminResolutionLineChart />
+        <div className="lg:col-span-7"><AdminGroupedBarChart title="Complaints over time (6 months)" subtitle="Monthly volume vs. currently resolved records" data={stats.months} primaryLabel="Reported" secondaryLabel="Resolved" primaryBarClass="bg-electric-blue" secondaryBarClass="bg-success-green" /></div>
+        <div className="lg:col-span-5"><AdminProgressList title="Common issue categories" items={stats.categories} /></div>
       </div>
-
-      {/* Row 2: Department Performance + Category & Priority Distribution */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Department Performance */}
-        <section className="lg:col-span-5 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
-          <h2 className="font-headline text-title-lg text-midnight-navy">Department performance</h2>
-          <div className="flex flex-col gap-4">
-            {DEPARTMENT_SLA_PERFORMANCE.map((dept, index) => {
-              const isLast = index === DEPARTMENT_SLA_PERFORMANCE.length - 1;
-              return (
-                <div
-                  key={dept.name}
-                  className={`flex items-center justify-between gap-2 ${
-                    isLast ? '' : 'border-b border-outline pb-3'
-                  }`}
-                >
-                  <div className="flex flex-col">
-                    <span className="font-title text-title-md text-midnight-navy">{dept.name}</span>
-                    <span className="font-body text-body-sm text-slate-grey tabular-nums">
-                      {dept.stats}
-                    </span>
-                  </div>
-                  <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-label text-label-md tabular-nums shrink-0 ${dept.badgeClass}`}
-                  >
-                    {dept.sla}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Category Distribution */}
-        <div className="lg:col-span-4">
-          <AdminProgressList
-            title="Common issue categories"
-            items={COMMON_ISSUE_CATEGORIES}
-          />
-        </div>
-
-        {/* Priority Distribution */}
-        <section className="lg:col-span-3 bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col justify-between gap-4">
-          <h2 className="font-headline text-title-lg text-midnight-navy">Priority distribution</h2>
-          <div className="flex flex-col gap-3">
-            {PRIORITY_DISTRIBUTION.map((item) => (
-              <div
-                key={item.label}
-                className={`flex items-center justify-between p-3 rounded ${item.cardClass}`}
-              >
-                <span className="font-label text-label-lg">{item.label}</span>
-                <span className="font-mono text-mono-md tabular-nums">{item.value}</span>
-              </div>
-            ))}
-          </div>
-          <p className="font-body text-body-sm text-slate-grey">
-            AI priority scoring calibrated across 1,284 total tickets.
-          </p>
-        </section>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-5"><AdminProgressList title="Priority distribution" items={stats.priorities} /></div>
       </div>
-    </>
-  );
+    </>}
+  </>;
 }

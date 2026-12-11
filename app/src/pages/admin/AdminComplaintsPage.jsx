@@ -1,15 +1,39 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import AdminStatusBadge from '../../components/admin/AdminStatusBadge';
 import AdminComplaintDrawer from '../../components/admin/AdminComplaintDrawer';
-import { DEPARTMENTS, INITIAL_COMPLAINTS } from '../../data/adminMockData';
+import { DEPARTMENTS } from '../../data/adminMockData';
+import { supabase } from '../../supabaseClient';
 
 /**
  * Complaint Management workspace (/admin/complaints) matching Stitch complaint_management/code.html.
  */
 export default function AdminComplaintsPage() {
-  const [complaints, setComplaints] = useState(INITIAL_COMPLAINTS);
-  const [selectedId, setSelectedId] = useState(INITIAL_COMPLAINTS[0].id);
+  const [complaints, setComplaints] = useState([]);
+  const [selectedId, setSelectedId] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const loadComplaints = async () => {
+    setLoading(true);
+    setError('');
+    const { data, error: fetchError } = await supabase.from('complaints').select('*').order('created_at', { ascending: false });
+    if (fetchError) setError(fetchError.message);
+    else {
+      const rows = (data || []).map((row) => ({
+        id: row.ticket_code || row.id, databaseId: row.id, title: row.title,
+        description: row.description, reporter: 'Reporter', reportedAt: new Date(row.created_at).toLocaleString(),
+        priority: row.priority || 'Medium', department: row.department || 'Unassigned',
+        assignee: 'Unassigned', status: row.status, aiSummary: row.ai_summary || 'No AI summary available.',
+      }));
+      setComplaints(rows);
+      setSelectedId((current) => current && rows.some((row) => row.id === current) ? current : rows[0]?.id || '');
+    }
+    setLoading(false);
+  };
+
+  useEffect(() => { loadComplaints(); }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All statuses');
   const [priorityFilter, setPriorityFilter] = useState('All priorities');
@@ -40,10 +64,16 @@ export default function AdminComplaintsPage() {
     [complaints, selectedId]
   );
 
-  const handleUpdateComplaint = (ticketId, updates) => {
-    setComplaints((prev) =>
-      prev.map((item) => (item.id === ticketId ? { ...item, ...updates } : item))
-    );
+  const handleUpdateComplaint = async (ticketId, updates) => {
+    const target = complaints.find((item) => item.id === ticketId);
+    if (!target) return;
+    setSaving(true); setError('');
+    const { error: updateError } = await supabase.from('complaints').update({
+      status: updates.status, department: updates.department,
+    }).eq('id', target.databaseId).select('id').single();
+    setSaving(false);
+    if (updateError) { setError(updateError.message); throw updateError; }
+    await loadComplaints();
   };
 
   const handleResetFilters = () => {
@@ -55,6 +85,7 @@ export default function AdminComplaintsPage() {
 
   return (
     <>
+      {error && <p role="alert" className="rounded border border-error bg-error-container p-3 text-error">{error}</p>}
       {/* Search & Filter Bar */}
       <section className="bg-surface border border-outline rounded-md p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
@@ -115,6 +146,9 @@ export default function AdminComplaintsPage() {
 
       {/* Split Workspace: Complaint Table + Detail Drawer */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        {loading ? <p role="status" className="xl:col-span-12 p-6">Loading complaints…</p> : null}
+        {!loading && complaints.length === 0 && <p className="xl:col-span-12 p-6">No complaints found.</p>}
+        {!loading && complaints.length > 0 && <>
         <section className="xl:col-span-8 flex flex-col gap-3">
           <div className="bg-surface border border-outline rounded-md overflow-x-auto shadow-sm">
             <table className="w-full text-left border-collapse">
@@ -212,7 +246,9 @@ export default function AdminComplaintsPage() {
         <AdminComplaintDrawer
           complaint={selectedComplaint}
           onUpdateComplaint={handleUpdateComplaint}
+          saving={saving}
         />
+        </>}
       </div>
     </>
   );

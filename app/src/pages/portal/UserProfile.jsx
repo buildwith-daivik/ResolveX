@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { useUserPortal } from '../../context/UserPortalContext';
 
@@ -24,8 +24,15 @@ export default function UserProfile() {
     building: userProfile.building,
     unit: userProfile.unit,
   });
+  useEffect(() => {
+    setFormState({ name: userProfile.name, email: userProfile.email, phone: userProfile.phone,
+      organization: userProfile.organization, building: userProfile.building, unit: userProfile.unit });
+  }, [userProfile]);
   const [errors, setErrors] = useState({});
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [emailChangePending, setEmailChangePending] = useState(false);
 
   const handleChange = (field, value) => {
     setFormState((prev) => ({ ...prev, [field]: value }));
@@ -75,7 +82,7 @@ export default function UserProfile() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     if (!validate()) return;
 
@@ -83,7 +90,11 @@ export default function UserProfile() {
     const trimmedBuilding = formState.building.trim();
     const trimmedUnit = formState.unit.trim();
 
-    updateUserProfile({
+    setSaving(true);
+    setSaveError('');
+    setEmailChangePending(formState.email.trim() !== userProfile.email);
+    try {
+    await updateUserProfile({
       name: trimmedName,
       firstName: trimmedName.split(/\s+/)[0],
       initials: computeInitials(trimmedName),
@@ -96,10 +107,16 @@ export default function UserProfile() {
     });
 
     setSaved(true);
+    } catch (error) {
+      setSaveError(error.message || 'Unable to save profile changes.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
     <>
+      {saveError && <p role="alert" className="text-error">{saveError}</p>}
       <div className="flex flex-col gap-1">
         <h2 className="font-headline text-headline-md text-midnight-navy">Profile</h2>
         <p className="font-body text-body-md text-slate-grey">
@@ -273,9 +290,10 @@ export default function UserProfile() {
             </button>
             <button
               type="submit"
+              disabled={saving}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label text-label-lg hover:bg-electric-blue-hover transition-colors duration-state-change"
             >
-              <span>Save profile</span>
+              <span>{saving ? 'Saving…' : 'Save profile'}</span>
             </button>
           </div>
 
@@ -285,7 +303,7 @@ export default function UserProfile() {
               className="rounded-md bg-success-container text-on-success-container px-4 py-3 flex items-center gap-2 font-body text-body-sm"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Profile updated in local portal state.</span>
+              <span>{emailChangePending ? 'Profile saved. Confirm the email change using the message sent by Supabase.' : 'Profile saved to your account.'}</span>
             </div>
           )}
         </form>

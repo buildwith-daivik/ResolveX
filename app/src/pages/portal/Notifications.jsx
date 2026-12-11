@@ -28,12 +28,19 @@ const NOTIFICATION_VISUALS = {
 export default function Notifications() {
   const {
     notifications,
+    notificationsLoading,
+    notificationsError,
     unreadNotificationCount,
     markNotificationRead,
     markAllNotificationsRead,
   } = useUserPortal();
 
   const [filter, setFilter] = useState('all');
+  const [actionError, setActionError] = useState('');
+  const runAction = async (action) => {
+    setActionError('');
+    try { await action(); } catch (error) { setActionError(error.message || 'Unable to update notification.'); }
+  };
 
   const visibleNotifications = useMemo(() => {
     if (filter === 'unread') {
@@ -89,7 +96,7 @@ export default function Notifications() {
           {unreadNotificationCount > 0 && (
             <button
               type="button"
-              onClick={markAllNotificationsRead}
+              onClick={() => runAction(markAllNotificationsRead)}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded border border-outline bg-surface text-midnight-navy font-label text-label-md hover:bg-surface-subtle transition-colors duration-state-change"
             >
               <CheckCheck className="w-4 h-4 text-electric-blue" aria-hidden="true" />
@@ -99,8 +106,9 @@ export default function Notifications() {
         </div>
       </section>
 
+      {(notificationsError || actionError) && <p role="alert" className="text-error">{notificationsError || actionError}</p>}
       <section className="bg-surface border border-outline rounded-md shadow-sm overflow-hidden">
-        {visibleNotifications.length === 0 ? (
+        {notificationsLoading ? <p role="status" className="p-8 text-center">Loading notifications…</p> : visibleNotifications.length === 0 ? (
           <div className="p-10 text-center flex flex-col items-center gap-3">
             <div className="w-11 h-11 rounded-full bg-surface-subtle text-slate-grey flex items-center justify-center">
               <BellOff className="w-5 h-5" aria-hidden="true" />
@@ -176,7 +184,7 @@ export default function Notifications() {
                     {!item.read && (
                       <button
                         type="button"
-                        onClick={() => markNotificationRead(item.id)}
+                        onClick={() => runAction(() => markNotificationRead(item.id))}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline bg-surface text-on-surface-subtle font-label text-label-md hover:text-midnight-navy hover:bg-surface-subtle transition-colors duration-state-change"
                       >
                         <Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -187,7 +195,7 @@ export default function Notifications() {
                       <Link
                         to={`/complaints/${item.complaintId}`}
                         onClick={() => {
-                          if (!item.read) markNotificationRead(item.id);
+                          if (!item.read) runAction(() => markNotificationRead(item.id));
                         }}
                         className="inline-flex items-center px-3 py-1.5 rounded bg-electric-blue-container text-on-electric-blue-container font-label text-label-md hover:bg-electric-blue hover:text-on-electric-blue transition-colors duration-state-change"
                       >

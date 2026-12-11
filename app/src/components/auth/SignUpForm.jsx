@@ -1,7 +1,9 @@
+
 import { useState } from 'react';
 import AuthInput from './AuthInput';
 import AuthStatusBanner from './AuthStatusBanner';
 import { validateSignUp } from '../../utils/authValidation';
+import { supabase } from '../../supabaseClient';
 
 const WORKSPACE_TYPES = [
   'College / University Campus',
@@ -9,9 +11,6 @@ const WORKSPACE_TYPES = [
   'Corporate Office Operations',
 ];
 
-/**
- * Sign-up view matching the Stitch ResolveX authentication design.
- */
 export default function SignUpForm({ onSwitchMode }) {
   const [fullName, setFullName] = useState('');
   const [organization, setOrganization] = useState('');
@@ -20,44 +19,114 @@ export default function SignUpForm({ onSwitchMode }) {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
+  const [loading, setLoading] = useState(false);
 
   const clearFieldError = (field) => {
-    setErrors((prev) => (prev[field] ? { ...prev, [field]: '' } : prev));
-    if (status?.variant === 'error') setStatus(null);
+    setErrors((prev) =>
+      prev[field] ? { ...prev, [field]: '' } : prev
+    );
+
+    if (status?.variant === 'error') {
+      setStatus(null);
+    }
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
-    const validationErrors = validateSignUp({ fullName, organization, email, password });
+
+    const validationErrors = validateSignUp({
+      fullName,
+      organization,
+      email,
+      password,
+    });
 
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setStatus({
         variant: 'error',
-        message: 'Please complete all required fields to create your account.',
+        message: 'Please complete all required fields.',
       });
       return;
     }
 
     setErrors({});
-    setStatus({
-      variant: 'success',
-      message: `Account preview created for ${fullName.trim()} (${workspaceType}). Backend registration will be connected next.`,
-    });
+    setStatus(null);
+    setLoading(true);
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          data: {
+            full_name: fullName.trim(),
+            organization: organization.trim(),
+            workspace_type: workspaceType,
+          },
+        },
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      if (data.session) {
+        setStatus({
+          variant: 'success',
+          message: 'Your account has been created successfully! You can now sign in.',
+        });
+      } else {
+        setStatus({
+          variant: 'success',
+          message: 'Account created! Please check your email and confirm your address before signing in.',
+        });
+      }
+
+      setFullName('');
+      setOrganization('');
+      setEmail('');
+      setPassword('');
+
+    } catch (error) {
+      console.error('Signup error:', error);
+
+      let message = error.message || 'Unable to create your account.';
+
+      if (message.toLowerCase().includes('already registered')) {
+        message = 'An account with this email already exists.';
+      }
+
+      setStatus({
+        variant: 'error',
+        message,
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <section className="flex flex-col gap-5" aria-labelledby="signup-heading">
+
       <div className="flex flex-col gap-1">
-        <h2 id="signup-heading" className="font-headline text-headline-md text-midnight-navy">
+        <h2
+          id="signup-heading"
+          className="font-headline text-headline-md text-midnight-navy"
+        >
           Create your ResolveX account
         </h2>
+
         <p className="font-body text-body-md text-slate-grey">
           Set up automated issue routing for your campus, building, or team.
         </p>
       </div>
 
-      <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <AuthInput
             id="signup-name"
@@ -103,9 +172,13 @@ export default function SignUpForm({ onSwitchMode }) {
         />
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="signup-role" className="font-label text-label-lg text-midnight-navy">
+          <label
+            htmlFor="signup-role"
+            className="font-label text-label-lg text-midnight-navy"
+          >
             Workspace type
           </label>
+
           <select
             id="signup-role"
             value={workspaceType}
@@ -134,13 +207,17 @@ export default function SignUpForm({ onSwitchMode }) {
           error={errors.password}
         />
 
-        <AuthStatusBanner variant={status?.variant} message={status?.message} />
+        <AuthStatusBanner
+          variant={status?.variant}
+          message={status?.message}
+        />
 
         <button
           type="submit"
-          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label text-label-lg hover:bg-electric-blue-hover transition-colors duration-state-change"
+          disabled={loading}
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label text-label-lg hover:bg-electric-blue-hover disabled:opacity-60 disabled:cursor-not-allowed transition-colors duration-state-change"
         >
-          Create account
+          {loading ? 'Creating account...' : 'Create account'}
         </button>
       </form>
 
@@ -154,6 +231,7 @@ export default function SignUpForm({ onSwitchMode }) {
           Sign in
         </button>
       </p>
+
     </section>
   );
 }

@@ -11,7 +11,8 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+ import { Link } from 'react-router-dom';
+import { supabase } from '../../supabaseClient';
 import StatusBadge from '../../components/portal/StatusBadge';
 import { useUserPortal } from '../../context/UserPortalContext';
 import { PORTAL_DEPARTMENTS } from '../../data/userPortalData';
@@ -49,9 +50,9 @@ function formatFileSize(bytes) {
  * smart_complaint_submission screen with deterministic local demo AI preview.
  */
 export default function SubmitComplaint() {
-  const navigate = useNavigate();
-  const { userProfile, complaints, submitComplaint } = useUserPortal();
-
+  const { userProfile, complaints, refreshComplaints } = useUserPortal();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+const [submitError, setSubmitError] = useState('');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('auto');
@@ -63,15 +64,6 @@ export default function SubmitComplaint() {
   const [submittedTicket, setSubmittedTicket] = useState(null);
 
   const fileInputRef = useRef(null);
-  const redirectTimerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (redirectTimerRef.current) {
-        clearTimeout(redirectTimerRef.current);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const previewUrl = attachment?.previewUrl;
@@ -95,7 +87,7 @@ export default function SubmitComplaint() {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
       setAttachmentError('Please select a PNG, JPG, or WEBP image file.');
       return;
     }
@@ -109,6 +101,7 @@ export default function SubmitComplaint() {
       name: file.name,
       size: file.size,
       type: file.type,
+      file,
       previewUrl: URL.createObjectURL(file),
     });
   };
@@ -143,30 +136,94 @@ export default function SubmitComplaint() {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    if (!validateForm() || submittedTicket) return;
+const handleSubmit = async (event) => {
+  event.preventDefault();
 
-    const attachments = attachment
-      ? [{ name: attachment.name, size: attachment.size, previewUrl: attachment.previewUrl }]
-      : [];
+  if (!validateForm() || submittedTicket || isSubmitting) return;
 
-    const created = submitComplaint({
-      title: title.trim(),
-      description: description.trim(),
-      category,
-      location: location.trim(),
-      department,
-      attachments,
-    });
+  setIsSubmitting(true);
+  setSubmitError('');
 
-    if (!created) return;
+  try {
+    // Get the currently authenticated user.
+    const { data: userData, error: userError } =
+      await supabase.auth.getUser();
 
-    setSubmittedTicket(created);
-    redirectTimerRef.current = setTimeout(() => {
-      navigate(`/complaints/${created.id}`);
-    }, 800);
-  };
+    if (userError) throw userError;
+
+    const currentUser = userData.user;
+
+    if (!currentUser) {
+      throw new Error('Please sign in before submitting a complaint.');
+    }
+
+    // Convert AI priority into the database-supported values.
+    const priorityText = String(aiPreview.priority).toLowerCase();
+
+    let databasePriority = 'Medium';
+
+    if (priorityText.includes('urgent') || priorityText.includes('critical')) {
+      databasePriority = 'Urgent';
+    } else if (priorityText.includes('high')) {
+      databasePriority = 'High';
+    } else if (priorityText.includes('low')) {
+      databasePriority = 'Low';
+    }
+
+    // Use the selected values or the AI suggestions.
+    const finalCategory = category === 'auto'
+      ? aiPreview.category
+      : category;
+
+    const finalDepartment = department === 'auto'
+      ? aiPreview.suggestedDepartment
+      : department;
+
+    // Save the complaint in Supabase.
+    let uploadedAttachment = null;
+    if (attachment?.file) {
+      const safeName = attachment.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const path = `${currentUser.id}/${crypto.randomUUID()}/${safeName}`;
+      const { error: uploadError } = await supabase.storage.from('complaint-attachments').upload(path, attachment.file, {
+        contentType: attachment.type, upsert: false,
+      });
+      if (uploadError) throw uploadError;
+      uploadedAttachment = { name: attachment.name, path, type: attachment.type, size: attachment.size };
+    }
+
+    const { data, error } = await supabase
+      .from('complaints')
+      .insert({
+        user_id: currentUser.id,
+        title: title.trim(),
+        description: description.trim(),
+        category: finalCategory,
+        department: finalDepartment,
+        location: location.trim(),
+        status: 'Open',
+        priority: databasePriority,
+        ai_summary: aiPreview.rationale,
+        ai_confidence: aiPreview.confidence,
+        attachments: uploadedAttachment ? [uploadedAttachment] : [],
+      })
+      .select('id, ticket_code, department, priority, status')
+      .single();
+
+    if (error) {
+      if (uploadedAttachment) await supabase.storage.from('complaint-attachments').remove([uploadedAttachment.path]);
+      throw error;
+    }
+
+    setSubmittedTicket(data);
+    await refreshComplaints();
+
+  } catch (error) {
+    console.error('Complaint submission error:', error);
+    setSubmitError(error.message || 'Unable to submit your complaint.');
+  } finally {
+    setIsSubmitting(false);
+  }
+};
 
   return (
     <>
@@ -383,14 +440,22 @@ export default function SubmitComplaint() {
             </span>
             <button
               type="submit"
-              disabled={Boolean(submittedTicket)}
+              disabled={isSubmitting || !!submittedTicket}
               className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover disabled:opacity-60 transition-colors duration-state-change shrink-0 whitespace-nowrap"
             >
               <span className="text-label-lg">
-                {submittedTicket ? 'Submitted' : 'Submit complaint'}
+                {isSubmitting
+                  ? 'Submitting...'
+                  : submittedTicket
+                    ? 'Submitted'
+                    : 'Submit complaint'}
               </span>
             </button>
-          </div>
+          </div>{submitError && (
+  <p role="alert" className="font-body text-body-sm text-error">
+    {submitError}
+  </p>
+)}
 
           {submittedTicket && (
             <div
@@ -400,12 +465,12 @@ export default function SubmitComplaint() {
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
-                  Complaint <span className="font-mono text-mono-md">{submittedTicket.id}</span>{' '}
+                  Complaint <span className="font-mono text-mono-md">{}</span>{' '}
                   submitted and routed to {submittedTicket.department}.
                 </span>
               </span>
               <Link
-                to={`/complaints/${submittedTicket.id}`}
+                to={`/complaints/${submittedTicket.ticket_code}`}
                 className="font-label text-label-md underline"
               >
                 View ticket

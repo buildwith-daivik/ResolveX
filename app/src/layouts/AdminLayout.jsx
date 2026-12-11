@@ -12,11 +12,11 @@ import {
   X,
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
-import { ADMIN_NOTIFICATIONS } from '../data/adminMockData';
+import { useAuth } from '../context/AuthContext';
 
 const ADMIN_NAV_ITEMS = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/admin/complaints', label: 'All Complaints', icon: Inbox, badge: 42 },
+  { to: '/admin/complaints', label: 'All Complaints', icon: Inbox },
   { to: '/admin/departments', label: 'Departments', icon: Building2 },
   { to: '/admin/automation', label: 'AI Automation', icon: Sparkles },
   { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
@@ -38,6 +38,7 @@ const ROUTE_TITLES = {
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const { user, profile } = useAuth();
   const { pathname } = useLocation();
 
   const normalizedPath = pathname.endsWith('/') && pathname.length > 1
@@ -121,14 +122,14 @@ export default function AdminLayout() {
         <div className="p-4 border-t border-midnight-navy-surface">
           <div className="flex items-center gap-3 px-2 py-1.5">
             <div className="w-9 h-9 rounded-full bg-violet-strong flex items-center justify-center text-on-violet-strong font-label text-label-md shrink-0">
-              ER
+                {(user?.user_metadata?.full_name || user?.email || 'RX').split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()}
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-title text-title-md text-on-midnight-navy truncate">
-                Elena Rostova
+                {user?.user_metadata?.full_name || user?.email || 'Staff user'}
               </span>
               <span className="font-body text-body-sm text-midnight-navy-muted truncate">
-                Operations Lead
+                {profile?.role || 'Staff'}
               </span>
             </div>
           </div>
@@ -165,10 +166,6 @@ export default function AdminLayout() {
               className="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-subtle border border-outline hover:bg-surface-subtle transition-colors duration-state-change"
             >
               <Bell className="w-5 h-5" aria-hidden="true" />
-              <span
-                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-electric-blue"
-                aria-hidden="true"
-              />
             </button>
 
             {notificationsOpen && (
@@ -187,14 +184,7 @@ export default function AdminLayout() {
                     Close
                   </button>
                 </div>
-                {ADMIN_NOTIFICATIONS.map((notif) => (
-                  <div key={notif.id} className="p-2 rounded bg-cloud-white flex flex-col gap-0.5">
-                    <span className="font-body text-body-sm text-midnight-navy font-medium">
-                      {notif.title}
-                    </span>
-                    <span className="font-body text-body-sm text-slate-grey">{notif.meta}</span>
-                  </div>
-                ))}
+                <p className="p-2 font-body text-body-sm text-slate-grey">No staff notifications available yet.</p>
               </div>
             )}
           </div>

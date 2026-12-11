@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import {
   ArrowLeft,
   Check,
@@ -10,6 +10,7 @@ import {
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import StatusBadge from '../../components/portal/StatusBadge';
 import { useUserPortal } from '../../context/UserPortalContext';
+import { supabase } from '../../supabaseClient';
 
 function getTimelineNodeVisual(step) {
   if (step.state === 'completed' && step.kind === 'ai') {
@@ -62,6 +63,32 @@ export default function ComplaintDetails() {
   const [commentText, setCommentText] = useState('');
   const [commentError, setCommentError] = useState('');
   const [commentPosted, setCommentPosted] = useState(false);
+  const [comments, setComments] = useState([]);
+  const [history, setHistory] = useState([]);
+  const [detailError, setDetailError] = useState('');
+  const [posting, setPosting] = useState(false);
+  const [attachmentUrls, setAttachmentUrls] = useState({});
+
+  useEffect(() => {
+    if (!complaint?.databaseId) return;
+    let active = true;
+    Promise.all((complaint.attachments || []).filter((file) => file.path).map(async (file) => {
+      const { data } = await supabase.storage.from('complaint-attachments').createSignedUrl(file.path, 300);
+      return [file.path, data?.signedUrl];
+    })).then((entries) => { if (active) setAttachmentUrls(Object.fromEntries(entries)); });
+    Promise.all([
+      supabase.from('complaint_comments').select('*').eq('complaint_id', complaint.databaseId).order('created_at', { ascending: true }),
+      supabase.from('complaint_status_history').select('*').eq('complaint_id', complaint.databaseId).order('created_at', { ascending: true }),
+    ]).then(([commentResult, historyResult]) => {
+      if (!active) return;
+      if (commentResult.error || historyResult.error) setDetailError((commentResult.error || historyResult.error).message);
+      else {
+        setComments((commentResult.data || []).map((row) => ({ id: row.id, author: 'ResolveX user', initials: 'RX', role: 'Reporter', authorType: 'user', timestamp: new Date(row.created_at).toLocaleString(), body: row.body })));
+        setHistory((historyResult.data || []).map((row, index) => ({ id: row.id, title: `Status: ${row.new_status}`, detail: [row.old_status && `Changed from ${row.old_status}`, row.detail].filter(Boolean).join(' · '), state: 'completed', kind: 'progress', createdAt: row.created_at, index })));
+      }
+    });
+    return () => { active = false; };
+  }, [complaint?.databaseId]);
 
   useLayoutEffect(() => {
     if (!setTopBarConfig) return;
@@ -114,7 +141,7 @@ export default function ComplaintDetails() {
     );
   }
 
-  const handleCommentSubmit = (event) => {
+  const handleCommentSubmit = async (event) => {
     event.preventDefault();
     const trimmed = commentText.trim();
     if (!trimmed) {
@@ -123,16 +150,23 @@ export default function ComplaintDetails() {
       return;
     }
 
-    const added = addComplaintComment(complaint.id, trimmed);
+    setPosting(true); setDetailError('');
+    try {
+    const added = await addComplaintComment(complaint.id, trimmed);
     if (!added) return;
+    setComments((previous) => [...previous, added]);
 
     setCommentText('');
     setCommentError('');
     setCommentPosted(true);
+    } catch (error) {
+      setDetailError(error.message || 'Unable to post your comment.');
+    } finally { setPosting(false); }
   };
 
   return (
     <>
+      {detailError && <p role="alert" className="text-error">{detailError}</p>}
       {/* Title & Key Metadata Banner */}
       <section className="bg-surface border border-outline rounded-md p-6 shadow-sm flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -167,9 +201,9 @@ export default function ComplaintDetails() {
                 key={`${file.name}-${index}`}
                 className="border border-outline rounded-md p-2 bg-cloud-white flex items-center gap-3"
               >
-                {file.previewUrl && (
+                {(file.previewUrl || attachmentUrls[file.path]) && (
                   <img
-                    src={file.previewUrl}
+                    src={file.previewUrl || attachmentUrls[file.path]}
                     alt={file.name}
                     className="w-16 h-12 object-cover rounded border border-outline"
                   />
@@ -204,7 +238,7 @@ export default function ComplaintDetails() {
           <div className="flex flex-col gap-0.5">
             <span className="font-label text-label-md text-slate-grey">Assigned Staff</span>
             <span className="font-title text-title-md text-midnight-navy">
-              {complaint.assignedStaff}
+              {complaint.assignedStaff || 'Unassigned'}
             </span>
           </div>
         </div>
@@ -217,7 +251,7 @@ export default function ComplaintDetails() {
             <h3 className="font-headline text-title-lg text-midnight-navy">Status timeline</h3>
 
             <ol className="flex flex-col gap-5">
-              {complaint.timeline.map((step) => {
+              {[{ id: 'reported', title: 'Issue reported', detail: complaint.reportedMeta, state: 'completed', kind: 'reported' }, ...history].map((step) => {
                 const visual = getTimelineNodeVisual(step);
                 const Icon = visual.icon;
 
@@ -268,18 +302,18 @@ export default function ComplaintDetails() {
           <div className="flex items-center justify-between gap-2 pb-4 border-b border-outline">
             <h3 className="font-headline text-title-lg text-midnight-navy">Comments &amp; updates</h3>
             <span className="font-label text-label-md text-slate-grey tabular-nums">
-              {complaint.comments.length}{' '}
-              {complaint.comments.length === 1 ? 'update' : 'updates'}
+              {comments.length}{' '}
+              {comments.length === 1 ? 'update' : 'updates'}
             </span>
           </div>
 
           <div className="flex flex-col gap-4">
-            {complaint.comments.length === 0 ? (
+            {comments.length === 0 ? (
               <p className="font-body text-body-md text-slate-grey">
                 No updates posted yet. Add a note below to follow up with the assigned team.
               </p>
             ) : (
-              complaint.comments.map((comment) => {
+              comments.map((comment) => {
                 const isAi = comment.authorType === 'ai';
                 const isStaff = comment.authorType === 'staff';
 
@@ -353,8 +387,9 @@ export default function ComplaintDetails() {
               <span className="font-body text-body-sm text-slate-grey">
                 Assigned staff is notified immediately
               </span>
-              <button
+            <button
                 type="submit"
+              disabled={posting}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-electric-blue text-on-electric-blue font-label hover:bg-electric-blue-hover transition-colors duration-state-change shrink-0 whitespace-nowrap"
               >
                 <span className="text-label-lg">Post update</span>

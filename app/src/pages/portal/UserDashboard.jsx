@@ -9,7 +9,7 @@ import { useUserPortal } from '../../context/UserPortalContext';
  * User Dashboard Overview (/dashboard) matching the Stitch user_dashboard screen.
  */
 export default function UserDashboard() {
-  const { userProfile, complaints, activities, kpis } = useUserPortal();
+  const { userProfile, complaints, activities, kpis, complaintsLoading, complaintsError } = useUserPortal();
   const recentComplaints = complaints.slice(0, 4);
 
   return (
@@ -34,6 +34,7 @@ export default function UserDashboard() {
           <span className="text-label-lg">Report an Issue</span>
         </Link>
       </section>
+      {complaintsError && <p role="alert" className="text-error">Unable to load your complaints: {complaintsError}</p>}
 
       {/* 4 Summary KPI Cards */}
       <section
@@ -57,7 +58,7 @@ export default function UserDashboard() {
         <KpiStatCard
           label="In-progress"
           value={kpis.inProgress}
-          helperText="Actively assigned to staff"
+          helperText="Currently in progress"
           icon={Wrench}
           iconClassName="text-violet-strong"
         />
@@ -86,7 +87,7 @@ export default function UserDashboard() {
           </div>
 
           <div className="bg-surface border border-outline rounded-md overflow-x-auto shadow-sm">
-            {recentComplaints.length === 0 ? (
+            {complaintsLoading ? <p role="status" className="p-8 text-center">Loading complaints…</p> : recentComplaints.length === 0 ? (
               <div className="p-8 text-center flex flex-col items-center gap-3">
                 <p className="font-body text-body-md text-slate-grey">
                   You have not submitted any complaints yet.
