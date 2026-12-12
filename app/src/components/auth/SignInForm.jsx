@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { KeyRound } from 'lucide-react';
@@ -9,18 +8,15 @@ import { supabase } from '../../supabaseClient';
 
 export default function SignInForm({ onSwitchMode }) {
   const navigate = useNavigate();
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const clearFieldError = (field) => {
-    setErrors((prev) =>
-      prev[field] ? { ...prev, [field]: '' } : prev
-    );
-
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: '' } : prev));
     if (status?.variant === 'error') {
       setStatus(null);
     }
@@ -29,11 +25,7 @@ export default function SignInForm({ onSwitchMode }) {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    const validationErrors = validateSignIn({
-      email,
-      password,
-    });
-
+    const validationErrors = validateSignIn({ email, password });
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setStatus({
@@ -49,23 +41,21 @@ export default function SignInForm({ onSwitchMode }) {
 
     try {
       // Authenticate with Supabase
-      const { data, error } =
-        await supabase.auth.signInWithPassword({
-          email: email.trim(),
-          password,
-        });
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
       if (error) {
         throw error;
       }
 
       // Fetch the authenticated user's role
-      const { data: profile, error: profileError } =
-        await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', data.user.id)
-          .single();
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user.id)
+        .single();
 
       if (profileError) {
         await supabase.auth.signOut();
@@ -85,7 +75,6 @@ export default function SignInForm({ onSwitchMode }) {
       } else {
         navigate('/dashboard', { replace: true });
       }
-
     } catch (error) {
       console.error('Login error:', error);
 
@@ -93,9 +82,7 @@ export default function SignInForm({ onSwitchMode }) {
 
       if (message.toLowerCase().includes('email not confirmed')) {
         message = 'Please confirm your email address before signing in.';
-      } else if (
-        message.toLowerCase().includes('invalid login credentials')
-      ) {
+      } else if (message.toLowerCase().includes('invalid login credentials')) {
         message = 'Incorrect email or password.';
       }
 
@@ -117,25 +104,16 @@ export default function SignInForm({ onSwitchMode }) {
 
   return (
     <section className="flex flex-col gap-5" aria-labelledby="signin-heading">
-
       <div className="flex flex-col gap-1">
-        <h2
-          id="signin-heading"
-          className="font-headline text-headline-md text-midnight-navy"
-        >
+        <h2 id="signin-heading" className="font-headline text-headline-md text-midnight-navy">
           Sign in to ResolveX
         </h2>
-
         <p className="font-body text-body-md text-slate-grey">
           Enter your work or campus email to access your workspace.
         </p>
       </div>
 
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={handleSubmit}
-        noValidate
-      >
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
         <AuthInput
           id="login-email"
           label="Email address"
@@ -145,7 +123,7 @@ export default function SignInForm({ onSwitchMode }) {
             setEmail(e.target.value);
             clearFieldError('email');
           }}
-          placeholder="maya.lin@northcampus.edu"
+          placeholder="you@organization.edu"
           autoComplete="email"
           error={errors.email}
         />
@@ -173,10 +151,17 @@ export default function SignInForm({ onSwitchMode }) {
           }
         />
 
-        <AuthStatusBanner
-          variant={status?.variant}
-          message={status?.message}
-        />
+        <label className="inline-flex items-center gap-2 font-body text-body-sm text-on-surface-subtle cursor-pointer">
+          <input
+            type="checkbox"
+            checked={rememberMe}
+            onChange={(e) => setRememberMe(e.target.checked)}
+            className="w-4 h-4 rounded border-outline-strong accent-electric-blue focus:ring-electric-blue"
+          />
+          <span>Keep me signed in for 30 days</span>
+        </label>
+
+        <AuthStatusBanner variant={status?.variant} message={status?.message} />
 
         <button
           type="submit"
@@ -189,9 +174,7 @@ export default function SignInForm({ onSwitchMode }) {
 
       <div className="relative flex items-center py-1">
         <div className="flex-grow border-t border-outline" />
-        <span className="px-3 font-label text-label-md text-slate-grey">
-          or continue with
-        </span>
+        <span className="px-3 font-label text-label-md text-slate-grey">or continue with</span>
         <div className="flex-grow border-t border-outline" />
       </div>
 
@@ -200,10 +183,7 @@ export default function SignInForm({ onSwitchMode }) {
         onClick={handleSsoClick}
         className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface text-midnight-navy border border-outline font-label text-label-lg hover:bg-surface-subtle transition-colors duration-state-change"
       >
-        <KeyRound
-          className="w-4 h-4 text-electric-blue"
-          aria-hidden="true"
-        />
+        <KeyRound className="w-4 h-4 text-electric-blue" aria-hidden="true" />
         <span>Sign in with Organization SSO</span>
       </button>
 
@@ -217,7 +197,6 @@ export default function SignInForm({ onSwitchMode }) {
           Create an account
         </button>
       </p>
-
     </section>
   );
 }

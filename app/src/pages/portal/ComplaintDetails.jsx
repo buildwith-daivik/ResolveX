@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   Check,
   CheckCircle2,
@@ -9,8 +10,9 @@ import {
 } from 'lucide-react';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import StatusBadge from '../../components/portal/StatusBadge';
-import { useUserPortal } from '../../context/UserPortalContext';
+import { getSlaStatus, useUserPortal } from '../../context/UserPortalContext';
 import { supabase } from '../../supabaseClient';
+import { analyzeComplaintText } from '../../utils/aiTriage';
 
 function getTimelineNodeVisual(step) {
   if (step.state === 'completed' && step.kind === 'ai') {
@@ -58,7 +60,22 @@ export default function ComplaintDetails() {
   const setTopBarConfig = outletContext?.setTopBarConfig;
 
   const { complaints, addComplaintComment } = useUserPortal();
-  const complaint = complaints.find((item) => item.id === id);
+  const complaint = complaints.find((item) => item.id === id || item.databaseId === id);
+
+  const duplicateMatches = useMemo(() => {
+    if (!complaint) return [];
+    if (complaint.duplicateMatches?.length > 0) return complaint.duplicateMatches;
+    if (['Resolved', 'Rejected', 'Closed'].includes(complaint.status)) return [];
+
+    const others = complaints.filter((item) => item.id !== complaint.id);
+    const text = complaint.description
+      ? `${complaint.title}. ${complaint.description}`
+      : complaint.title;
+    return (
+      analyzeComplaintText(text, 'auto', others, complaint.location || '').duplicateCheck.matches ||
+      []
+    );
+  }, [complaint, complaints]);
 
   const [commentText, setCommentText] = useState('');
   const [commentError, setCommentError] = useState('');
@@ -184,15 +201,71 @@ export default function ComplaintDetails() {
 
           <div className="flex flex-col sm:items-end gap-1 shrink-0">
             <span className="font-label text-label-md text-slate-grey">Target SLA</span>
-            <span className="font-mono text-mono-md text-midnight-navy tabular-nums">
-              {complaint.slaRemaining}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-mono-md text-midnight-navy tabular-nums">
+                {complaint.slaRemaining}
+              </span>
+              <StatusBadge label={getSlaStatus(complaint.slaDeadline, complaint.status)} />
+            </div>
           </div>
         </div>
 
         <p className="font-body text-body-md text-on-surface-subtle max-w-prose">
           {complaint.description}
         </p>
+
+        {(complaint.hasPotentialDuplicate ||
+          complaint.relatedComplaintId ||
+          duplicateMatches.length > 0) && (
+          <div
+            role="note"
+            className="rounded-md bg-warning-container/70 border border-outline p-4 flex items-start gap-3"
+          >
+            <AlertTriangle
+              className="w-5 h-5 text-on-warning-container shrink-0 mt-0.5"
+              aria-hidden="true"
+            />
+            <div className="flex flex-col gap-1.5">
+              <span className="font-label text-label-lg text-on-warning-container">
+                Potential duplicate complaint detected
+              </span>
+              {duplicateMatches.length > 0 ? (
+                <ul className="flex flex-col gap-1">
+                  {duplicateMatches.map((match) => (
+                    <li
+                      key={match.id}
+                      className="font-body text-body-sm text-on-warning-container flex flex-wrap items-center gap-1.5"
+                    >
+                      <span>Related ticket:</span>
+                      <Link
+                        to={`/complaints/${match.id}`}
+                        className="font-mono text-mono-md underline font-medium"
+                      >
+                        {match.id}
+                      </Link>
+                      <span>
+                        — {match.title} ({match.similarity}% match)
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                complaint.relatedComplaintId && (
+                  <p className="font-body text-body-sm text-on-warning-container">
+                    Similar to active ticket{' '}
+                    <Link
+                      to={`/complaints/${complaint.relatedComplaintId}`}
+                      className="font-mono text-mono-md underline font-medium"
+                    >
+                      {complaint.relatedComplaintId}
+                    </Link>
+                    .
+                  </p>
+                )
+              )}
+            </div>
+          </div>
+        )}
 
         {complaint.attachments?.length > 0 && (
           <div className="flex flex-wrap gap-3">

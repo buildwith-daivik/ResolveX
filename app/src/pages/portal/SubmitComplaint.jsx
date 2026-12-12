@@ -76,8 +76,8 @@ const [submitError, setSubmitError] = useState('');
 
   const combinedText = `${title} ${description}`.trim();
   const aiPreview = useMemo(
-    () => analyzeComplaintText(combinedText, department, complaints),
-    [combinedText, department, complaints],
+    () => analyzeComplaintText(combinedText, department, complaints, location),
+    [combinedText, department, complaints, location],
   );
 
   const effectiveCategory = category === 'auto' ? aiPreview.category : category;
@@ -465,12 +465,15 @@ const handleSubmit = async (event) => {
               <span className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
-                  Complaint <span className="font-mono text-mono-md">{}</span>{' '}
+                  Complaint{' '}
+                  <span className="font-mono text-mono-md">
+                    {submittedTicket.ticket_code || submittedTicket.id}
+                  </span>{' '}
                   submitted and routed to {submittedTicket.department}.
                 </span>
               </span>
               <Link
-                to={`/complaints/${submittedTicket.ticket_code}`}
+                to={`/complaints/${submittedTicket.ticket_code || submittedTicket.id}`}
                 className="font-label text-label-md underline"
               >
                 View ticket
@@ -557,13 +560,34 @@ const handleSubmit = async (event) => {
                   <span className="font-body text-body-sm text-on-warning-container">
                     {aiPreview.duplicateCheck.message}
                   </span>
-                  {aiPreview.duplicateCheck.relatedId && (
-                    <Link
-                      to={`/complaints/${aiPreview.duplicateCheck.relatedId}`}
-                      className="font-label text-label-md text-on-warning-container underline"
-                    >
-                      Inspect {aiPreview.duplicateCheck.relatedId}
-                    </Link>
+                  {aiPreview.duplicateCheck.matches?.length > 0 ? (
+                    <ul className="flex flex-col gap-1">
+                      {aiPreview.duplicateCheck.matches.map((match) => (
+                        <li
+                          key={match.id}
+                          className="font-body text-body-sm text-on-warning-container flex flex-wrap items-center gap-1.5"
+                        >
+                          <Link
+                            to={`/complaints/${match.id}`}
+                            className="font-label text-label-md underline"
+                          >
+                            Inspect {match.id}
+                          </Link>
+                          <span>
+                            ({match.similarity}% match · {match.title})
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    aiPreview.duplicateCheck.relatedId && (
+                      <Link
+                        to={`/complaints/${aiPreview.duplicateCheck.relatedId}`}
+                        className="font-label text-label-md text-on-warning-container underline"
+                      >
+                        Inspect {aiPreview.duplicateCheck.relatedId}
+                      </Link>
+                    )
                   )}
                 </div>
               </div>

@@ -16,6 +16,14 @@ const NOTIFICATION_VISUALS = {
     icon: Clock,
     badgeClass: 'bg-warning-container text-on-warning-container',
   },
+  'due-soon': {
+    icon: Clock,
+    badgeClass: 'bg-warning-container text-on-warning-container',
+  },
+  overdue: {
+    icon: Clock,
+    badgeClass: 'bg-error-container text-on-error-container',
+  },
   resolved: {
     icon: CheckCircle2,
     badgeClass: 'bg-success-container text-on-success-container',

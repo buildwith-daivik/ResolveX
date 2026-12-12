@@ -1,13 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import AdminKpiCard from '../../components/admin/AdminKpiCard';
 import AdminStatusBadge from '../../components/admin/AdminStatusBadge';
 import AdminNewRuleModal from '../../components/admin/AdminNewRuleModal';
-import {
-  AUTOMATION_KPIS,
-  INITIAL_AUTOMATION_RULES,
-  WORKFLOW_EXECUTION_HISTORY,
-} from '../../data/adminMockData';
+import { useUserPortal } from '../../context/UserPortalContext';
+import { INITIAL_AUTOMATION_RULES } from '../../data/adminMockData';
 
 const AUTOMATION_RULES_STORAGE_KEY = 'resolvex_admin_automation_rules';
 
@@ -46,13 +43,98 @@ function persistRules(nextRules) {
   }
 }
 
+const OUTCOME_BY_ACTIVITY_TYPE = {
+  ai: { label: 'Executed', variant: 'Executed' },
+  sla: { label: 'Reminded', variant: 'Reminded' },
+  assignment: { label: 'Assigned', variant: 'In progress' },
+  resolved: { label: 'Resolved', variant: 'Resolved' },
+  comment: { label: 'Updated', variant: 'Low' },
+};
+
 /**
  * AI Automation Center (/admin/automation) matching Stitch ai_automation_center/code.html.
  */
 export default function AdminAutomationPage() {
+  const { complaints, activities, notifications } = useUserPortal();
   const [rules, setRules] = useState(loadSavedRules);
   const [isNewRuleOpen, setIsNewRuleOpen] = useState(false);
   const [createdNotice, setCreatedNotice] = useState('');
+
+  const liveAutomationKpis = useMemo(() => {
+    const totalComplaints = complaints.length;
+    const aiRoutedCount = complaints.filter((item) => item.aiRouted === true).length;
+    const aiRoutedPct =
+      totalComplaints > 0 ? Math.round((aiRoutedCount / totalComplaints) * 100) : 0;
+    const duplicateCount = complaints.filter(
+      (item) => item.hasPotentialDuplicate === true
+    ).length;
+    const enabledRulesCount = rules.filter((rule) => rule.enabled).length;
+    const disabledRulesCount = rules.length - enabledRulesCount;
+    const slaAlertsCount = notifications.filter((item) =>
+      ['sla', 'due-soon', 'overdue'].includes(item.type)
+    ).length;
+
+    return [
+      {
+        id: 'active-rules',
+        label: 'Active automation rules',
+        value: `${enabledRulesCount} / ${rules.length}`,
+        subtitle: `${disabledRulesCount} rule${disabledRulesCount === 1 ? '' : 's'} disabled`,
+        subtitleTone: 'success',
+        iconName: 'psychology',
+        iconColor: 'text-violet-strong',
+      },
+      {
+        id: 'auto-routed',
+        label: 'AI-routed complaints',
+        value: `${aiRoutedCount}`,
+        subtitle:
+          totalComplaints > 0
+            ? `${aiRoutedPct}% of ${totalComplaints} complaints`
+            : 'No complaints submitted yet',
+        subtitleTone: 'neutral',
+        iconName: 'alt_route',
+        iconColor: 'text-electric-blue',
+      },
+      {
+        id: 'duplicates-flagged',
+        label: 'Duplicates flagged',
+        value: `${duplicateCount}`,
+        subtitle: 'Detected across active queue',
+        subtitleTone: 'neutral',
+        iconName: 'content_copy',
+        iconColor: 'text-warning-amber',
+      },
+      {
+        id: 'sla-alerts',
+        label: 'SLA alerts triggered',
+        value: `${slaAlertsCount}`,
+        subtitle: 'Reminders & overdue notices',
+        subtitleTone: 'neutral',
+        iconName: 'notifications_active',
+        iconColor: 'text-success-green',
+      },
+    ];
+  }, [complaints, notifications, rules]);
+
+  const executionRows = useMemo(() => {
+    const complaintMap = new Map(complaints.map((item) => [item.id, item]));
+    return activities.slice(0, 10).map((activity) => {
+      const linked = complaintMap.get(activity.complaintId);
+      const outcome = OUTCOME_BY_ACTIVITY_TYPE[activity.type] || {
+        label: 'Executed',
+        variant: 'Executed',
+      };
+      return {
+        id: activity.id,
+        timestamp: activity.meta || 'Just now',
+        ticket: activity.complaintId || '—',
+        action: activity.message,
+        confidence: linked?.aiConfidence ? `${linked.aiConfidence}%` : '—',
+        outcome,
+      };
+    });
+  }, [activities, complaints]);
 
   const handleToggleRule = (ruleId) => {
     const nextRules = rules.map((rule) =>
@@ -76,7 +158,7 @@ export default function AdminAutomationPage() {
         aria-label="Automation metrics"
         className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch"
       >
-        {AUTOMATION_KPIS.map((kpi) => (
+        {liveAutomationKpis.map((kpi) => (
           <AdminKpiCard
             key={kpi.id}
             label={kpi.label}
@@ -192,28 +274,36 @@ export default function AdminAutomationPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-outline">
-              {WORKFLOW_EXECUTION_HISTORY.map((entry) => (
-                <tr
-                  key={entry.id}
-                  className="hover:bg-cloud-white transition-colors duration-state-change"
-                >
-                  <td className="px-4 py-3.5 font-mono text-mono-md text-slate-grey tabular-nums whitespace-nowrap">
-                    {entry.timestamp}
-                  </td>
-                  <td className="px-4 py-3.5 font-mono text-mono-md text-electric-blue tabular-nums whitespace-nowrap">
-                    {entry.ticket}
-                  </td>
-                  <td className="px-4 py-3.5 font-body text-body-md text-midnight-navy">
-                    {entry.action}
-                  </td>
-                  <td className="px-4 py-3.5 font-mono text-mono-md text-midnight-navy tabular-nums whitespace-nowrap">
-                    {entry.confidence}
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <AdminStatusBadge label={entry.outcome} />
+              {executionRows.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="px-4 py-8 text-center font-body text-body-md text-slate-grey">
+                    No workflow execution events recorded yet.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                executionRows.map((entry) => (
+                  <tr
+                    key={entry.id}
+                    className="hover:bg-cloud-white transition-colors duration-state-change"
+                  >
+                    <td className="px-4 py-3.5 font-mono text-mono-md text-slate-grey tabular-nums whitespace-nowrap">
+                      {entry.timestamp}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-mono-md text-electric-blue tabular-nums whitespace-nowrap">
+                      {entry.ticket}
+                    </td>
+                    <td className="px-4 py-3.5 font-body text-body-md text-midnight-navy">
+                      {entry.action}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-mono-md text-midnight-navy tabular-nums whitespace-nowrap">
+                      {entry.confidence}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <AdminStatusBadge label={entry.outcome.label} variant={entry.outcome.variant} />
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

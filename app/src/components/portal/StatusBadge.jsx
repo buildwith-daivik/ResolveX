@@ -9,6 +9,12 @@ const BADGE_STYLES = {
   'High priority': 'bg-error-container text-on-error-container',
   'Medium priority': 'bg-warning-container text-on-warning-container',
   'Low priority': 'bg-surface-subtle text-on-surface-subtle',
+  // SLA statuses
+  Overdue: 'bg-error-container text-on-error-container',
+  'Due Soon': 'bg-warning-container text-on-warning-container',
+  'On Track': 'bg-success-container text-on-success-container',
+  Met: 'bg-success-container text-on-success-container',
+  Unknown: 'bg-surface-subtle text-on-surface-subtle',
   // AI intelligence tags
   ai: 'bg-violet-container text-on-violet-container',
 };

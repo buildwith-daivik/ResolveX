@@ -25,6 +25,21 @@ export const PORTAL_DEPARTMENTS = [
   'Housekeeping',
 ];
 
+export const PORTAL_STAFF_OPTIONS = [
+  'David Park · Lead Plumber',
+  'Marcus Vance · HVAC Technician',
+  'Samir Nair · Network Engineer',
+  'Derek Cho · Security Ops',
+  'Elena Torres · Electrical Tech',
+  'Rosa Gomez · Custodial Lead',
+  'Facilities Dispatch',
+  'Awaiting technician pickup',
+];
+
+function hoursFromNow(hours) {
+  return new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
+}
+
 export const INITIAL_COMPLAINTS = [
   {
     id: 'RX-2041',
@@ -41,6 +56,8 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Medium priority',
     aiRouted: true,
     aiConfidence: 97,
+    slaTarget: '4h',
+    slaDeadline: hoursFromNow(1.75),
     slaRemaining: '1h 45m remaining',
     createdAt: 'Dec 4, 2026 · 08:12 AM',
     timeline: [
@@ -131,6 +148,8 @@ export const INITIAL_COMPLAINTS = [
     priority: 'High priority',
     aiRouted: true,
     aiConfidence: 96,
+    slaTarget: '2h',
+    slaDeadline: hoursFromNow(0.58),
     slaRemaining: '35m remaining',
     createdAt: 'Dec 3, 2026 · 04:40 PM',
     timeline: [
@@ -212,6 +231,8 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Medium priority',
     aiRouted: true,
     aiConfidence: 94,
+    slaTarget: '4h',
+    slaDeadline: hoursFromNow(3.15),
     slaRemaining: '3h 10m remaining',
     createdAt: 'Dec 1, 2026 · 11:20 AM',
     timeline: [
@@ -284,6 +305,8 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Low priority',
     aiRouted: true,
     aiConfidence: 92,
+    slaTarget: '12h',
+    slaDeadline: hoursFromNow(6.33),
     slaRemaining: '6h 20m remaining',
     createdAt: 'Nov 30, 2026 · 07:15 PM',
     timeline: [
@@ -355,7 +378,9 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Low priority',
     aiRouted: true,
     aiConfidence: 93,
-    slaRemaining: '8h 00m remaining',
+    slaTarget: '4h',
+    slaDeadline: hoursFromNow(-1.25),
+    slaRemaining: '1h 15m overdue',
     createdAt: 'Nov 29, 2026 · 03:05 PM',
     timeline: [
       {
@@ -416,6 +441,9 @@ export const INITIAL_COMPLAINTS = [
     priority: 'High priority',
     aiRouted: true,
     aiConfidence: 98,
+    slaTarget: '4h',
+    slaDeadline: hoursFromNow(-48),
+    resolvedAt: hoursFromNow(-49),
     slaRemaining: 'Met (3h 20m)',
     createdAt: 'Nov 28, 2026 · 06:10 PM',
     timeline: [
@@ -486,6 +514,9 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Medium priority',
     aiRouted: true,
     aiConfidence: 95,
+    slaTarget: '4h',
+    slaDeadline: hoursFromNow(-120),
+    resolvedAt: hoursFromNow(-121),
     slaRemaining: 'Met (2h 50m)',
     createdAt: 'Nov 22, 2026 · 10:00 AM',
     timeline: [
@@ -516,6 +547,9 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Medium priority',
     aiRouted: true,
     aiConfidence: 91,
+    slaTarget: '6h',
+    slaDeadline: hoursFromNow(-240),
+    resolvedAt: hoursFromNow(-242),
     slaRemaining: 'Met (4h 05m)',
     createdAt: 'Nov 18, 2026 · 01:10 PM',
     timeline: [
@@ -546,6 +580,9 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Low priority',
     aiRouted: true,
     aiConfidence: 90,
+    slaTarget: '12h',
+    slaDeadline: hoursFromNow(-360),
+    resolvedAt: hoursFromNow(-366),
     slaRemaining: 'Met (5h 40m)',
     createdAt: 'Nov 14, 2026 · 09:20 AM',
     timeline: [
@@ -576,6 +613,9 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Medium priority',
     aiRouted: true,
     aiConfidence: 96,
+    slaTarget: '4h',
+    slaDeadline: hoursFromNow(-480),
+    resolvedAt: hoursFromNow(-481),
     slaRemaining: 'Met (3h 15m)',
     createdAt: 'Nov 9, 2026 · 02:00 PM',
     timeline: [
@@ -606,6 +646,9 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Low priority',
     aiRouted: true,
     aiConfidence: 89,
+    slaTarget: '12h',
+    slaDeadline: hoursFromNow(-600),
+    resolvedAt: hoursFromNow(-607),
     slaRemaining: 'Met (4h 30m)',
     createdAt: 'Nov 2, 2026 · 08:45 AM',
     timeline: [
@@ -636,6 +679,9 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Medium priority',
     aiRouted: true,
     aiConfidence: 93,
+    slaTarget: '4h',
+    slaDeadline: hoursFromNow(-720),
+    resolvedAt: hoursFromNow(-720.2),
     slaRemaining: 'Met (3h 50m)',
     createdAt: 'Oct 24, 2026 · 07:30 PM',
     timeline: [
@@ -666,7 +712,10 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Low priority',
     aiRouted: true,
     aiConfidence: 92,
-    slaRemaining: 'Met (6h 10m)',
+    slaTarget: '4h',
+    slaDeadline: hoursFromNow(-960),
+    resolvedAt: hoursFromNow(-958),
+    slaRemaining: '6h 10m (2h 10m over SLA)',
     createdAt: 'Oct 12, 2026 · 10:15 AM',
     timeline: [
       { id: 'step-1', title: 'Issue reported', detail: 'Oct 12, 10:15 AM · Submitted by Maya Lin', state: 'completed', kind: 'reported' },
@@ -696,6 +745,9 @@ export const INITIAL_COMPLAINTS = [
     priority: 'Medium priority',
     aiRouted: true,
     aiConfidence: 94,
+    slaTarget: '4h',
+    slaDeadline: hoursFromNow(-1200),
+    resolvedAt: hoursFromNow(-1201.5),
     slaRemaining: 'Met (2h 25m)',
     createdAt: 'Sep 29, 2026 · 11:40 AM',
     timeline: [

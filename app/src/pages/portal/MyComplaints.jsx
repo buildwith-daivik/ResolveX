@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, PlusCircle, RotateCcw, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import StatusBadge from '../../components/portal/StatusBadge';
@@ -11,6 +11,15 @@ const STATUS_OPTIONS = ['All', 'Pending', 'In progress', 'Resolved'];
  */
 export default function MyComplaints() {
   const { complaints, kpis, complaintsLoading, complaintsError, refreshComplaints } = useUserPortal();
+  const [currentTime, setCurrentTime] = useState(Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(Date.now());
+    }, 60000);
+
+    return () => clearInterval(timer);
+  }, []);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -192,6 +201,9 @@ export default function MyComplaints() {
                 <th scope="col" className="px-4 py-3 font-label text-label-md text-on-surface-subtle text-right">
                   Details
                 </th>
+                <th scope="col" className="px-4 py-3 font-label text-label-md text-on-surface-subtle">
+                  SLA
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline">
@@ -242,7 +254,24 @@ export default function MyComplaints() {
                       Track
                     </Link>
                   </td>
-                </tr>
+                
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    <StatusBadge
+                      label={
+                        item.status === 'Resolved'
+                          ? 'Met'
+                          : !item.slaDeadline
+                            ? 'Unknown'
+                            : new Date(item.slaDeadline).getTime() <= currentTime
+                              ? 'Overdue'
+                              : new Date(item.slaDeadline).getTime() - currentTime <= 60 * 60 * 1000
+                                ? 'Due Soon'
+                                : 'On Track'
+                      }
+                    />
+                  </td>
+                 </tr> 
+                
               ))}
             </tbody>
           </table>

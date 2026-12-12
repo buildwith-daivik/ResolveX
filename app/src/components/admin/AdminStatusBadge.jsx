@@ -1,13 +1,24 @@
 const BADGE_STYLES = {
   // Priority variants
   High: 'bg-error-container text-on-error-container',
+  'High priority': 'bg-error-container text-on-error-container',
   Medium: 'bg-warning-container text-on-warning-container',
+  'Medium priority': 'bg-warning-container text-on-warning-container',
   Low: 'bg-surface-subtle text-on-surface-subtle',
+  'Low priority': 'bg-surface-subtle text-on-surface-subtle',
 
   // Status variants
   Open: 'bg-warning-container text-on-warning-container',
+  Pending: 'bg-warning-container text-on-warning-container',
   'In progress': 'bg-electric-blue-container text-on-electric-blue-container',
   Resolved: 'bg-success-container text-on-success-container',
+
+  // SLA variants
+  Overdue: 'bg-error-container text-on-error-container',
+  'Due Soon': 'bg-warning-container text-on-warning-container',
+  'On Track': 'bg-success-container text-on-success-container',
+  Met: 'bg-success-container text-on-success-container',
+  Unknown: 'bg-surface-subtle text-on-surface-subtle',
 
   // Action & AI variants
   ai: 'bg-violet-container text-on-violet-container',

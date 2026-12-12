@@ -164,11 +164,102 @@ function matchesKeyword(text, keyword) {
   return pattern.test(text);
 }
 
+// Normalize complaint text before comparing tickets.
+function normalizeText(text = '') {
+  const stopWords = new Set([
+    'the', 'is', 'in', 'at', 'on', 'a', 'an', 'and',
+    'to', 'of', 'for', 'with', 'my', 'our', 'this',
+    'that', 'it', 'has', 'have', 'been', 'not',
+    'near', 'there', 'from', 'please', 'issue',
+  ]);
+
+  return String(text)
+    .toLowerCase()
+    .replace(/wi-fi/g, 'wifi')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((word) => (word.length > 1 || /^\d+$/.test(word)) && !stopWords.has(word));
+}
+
+// Calculate similarity using word overlap.
+function calculateTextSimilarity(textA, textB) {
+  const wordsA = new Set(normalizeText(textA));
+  const wordsB = new Set(normalizeText(textB));
+
+  if (!wordsA.size || !wordsB.size) return 0;
+
+  const intersection = [...wordsA].filter((word) => wordsB.has(word)).length;
+  const union = new Set([...wordsA, ...wordsB]).size;
+
+  return intersection / union;
+}
+
+// Compare two complaint locations.
+function calculateLocationSimilarity(locationA, locationB) {
+  const a = normalizeText(locationA).join(' ');
+  const b = normalizeText(locationB).join(' ');
+
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+
+  return calculateTextSimilarity(a, b);
+}
+
+// Find the strongest possible duplicate.
+function findDuplicateComplaints(newComplaint, existingComplaints = []) {
+  const matches = [];
+
+  for (const item of existingComplaints) {
+    if (['Resolved', 'Rejected', 'Closed'].includes(item.status)) continue;
+
+    const existingText = `${item.title || ''} ${item.description || ''}`;
+    const newText = `${newComplaint.title || ''} ${newComplaint.description || ''}`;
+
+    const textScore = calculateTextSimilarity(newText, existingText);
+    const locationScore = calculateLocationSimilarity(
+      newComplaint.location,
+      item.location
+    );
+
+    const sameCategory =
+      newComplaint.category &&
+      item.category &&
+      newComplaint.category.toLowerCase() === item.category.toLowerCase();
+
+    const sameLocation = locationScore >= 0.6;
+
+    // Text similarity is the primary signal.
+    let score = textScore * 0.75;
+
+    if (sameCategory) score += 0.15;
+    if (sameLocation) score += 0.10;
+
+    score = Math.min(score, 1);
+
+    if (score >= 0.35) {
+      matches.push({
+        id: item.id,
+        title: item.title,
+        location: item.location,
+        status: item.status,
+        similarity: Math.round(score * 100),
+      });
+    }
+  }
+
+  return matches.sort((a, b) => b.similarity - a.similarity).slice(0, 3);
+}
+
 /**
  * Analyzes complaint text and returns deterministic category, priority,
  * department routing, SLA target, and duplicate check metadata.
  */
-export function analyzeComplaintText(text = '', departmentOverride = 'auto', existingComplaints = []) {
+export function analyzeComplaintText(
+  text = '',
+  departmentOverride = 'auto',
+  existingComplaints = [],
+  location = ''
+) {
   const trimmed = String(text ?? '').trim();
   const isAutoAssigned = !departmentOverride || departmentOverride === 'auto';
 
@@ -211,14 +302,15 @@ export function analyzeComplaintText(text = '', departmentOverride = 'auto', exi
   const slaTarget = priority === 'High priority' ? '2h' : bestRule.slaTarget;
   const resolvedDepartment = isAutoAssigned ? bestRule.department : departmentOverride;
 
-  const duplicateMatch =
-    bestMatchedKeywords.length > 0
-      ? existingComplaints.find((item) => {
-          if (item.status === 'Resolved') return false;
-          const itemText = `${item.title} ${item.description}`;
-          return bestMatchedKeywords.some((keyword) => matchesKeyword(itemText, keyword));
-        })
-      : null;
+  const duplicateMatches = findDuplicateComplaints(
+  {
+    title: trimmed,
+    description: trimmed,
+    location,
+    category: bestRule.category,
+  },
+  existingComplaints,
+);
 
   return {
     isEmpty: false,
@@ -231,16 +323,14 @@ export function analyzeComplaintText(text = '', departmentOverride = 'auto', exi
     suggestedDepartment: resolvedDepartment,
     isAutoAssigned,
     onDutyStaff: bestRule.onDutyStaff,
-    duplicateCheck: duplicateMatch
-      ? {
-          hasPotentialDuplicate: true,
-          relatedId: duplicateMatch.id,
-          message: `Possible overlap with active ticket ${duplicateMatch.id} (${duplicateMatch.location}).`,
-        }
-      : {
-          hasPotentialDuplicate: false,
-          relatedId: null,
-          message: 'Duplicate check clear: no matching active tickets nearby.',
-        },
-  };
+    duplicateCheck: {
+  hasPotentialDuplicate: duplicateMatches.length > 0,
+  relatedId: duplicateMatches[0]?.id || null,
+  similarity: duplicateMatches[0]?.similarity || 0,
+  matches: duplicateMatches,
+  message: duplicateMatches.length
+    ? `Found ${duplicateMatches.length} potentially similar active complaint(s).`
+    : 'No similar active complaints found.',
+},
+};
 }

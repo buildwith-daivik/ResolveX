@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Bell,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
+import { useUserPortal } from '../context/UserPortalContext';
 
 const ADMIN_NAV_ITEMS = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
@@ -40,13 +41,29 @@ export default function AdminLayout() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const { user, profile } = useAuth();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { kpis, notifications, unreadNotificationCount, markNotificationRead } = useUserPortal();
 
-  const normalizedPath = pathname.endsWith('/') && pathname.length > 1
-    ? pathname.slice(0, -1)
-    : pathname;
+  const adminNavItems = ADMIN_NAV_ITEMS.map((item) =>
+    item.to === '/admin/complaints' && kpis.activeCount > 0
+      ? { ...item, badge: kpis.activeCount }
+      : item
+  );
+  const recentNotifications = notifications.slice(0, 5);
+
+  const normalizedPath =
+    pathname.endsWith('/') && pathname.length > 1 ? pathname.slice(0, -1) : pathname;
   const pageTitle = ROUTE_TITLES[normalizedPath] || 'Admin Portal';
 
   const closeSidebar = () => setSidebarOpen(false);
+  const staffName = user?.user_metadata?.full_name || user?.email || 'Staff user';
+  const staffInitials = staffName
+    .split(/\s+/)
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('')
+    .toUpperCase() || 'RX';
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-cloud-white text-on-cloud-white">
@@ -87,7 +104,7 @@ export default function AdminLayout() {
           </div>
 
           <nav className="flex flex-col gap-1" aria-label="Admin navigation">
-            {ADMIN_NAV_ITEMS.map((item) => {
+            {adminNavItems.map((item) => {
               const Icon = item.icon;
               return (
                 <NavLink
@@ -122,13 +139,13 @@ export default function AdminLayout() {
         <div className="p-4 border-t border-midnight-navy-surface">
           <div className="flex items-center gap-3 px-2 py-1.5">
             <div className="w-9 h-9 rounded-full bg-violet-strong flex items-center justify-center text-on-violet-strong font-label text-label-md shrink-0">
-                {(user?.user_metadata?.full_name || user?.email || 'RX').split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase()}
+              {staffInitials}
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-title text-title-md text-on-midnight-navy truncate">
-                {user?.user_metadata?.full_name || user?.email || 'Staff user'}
+                {staffName}
               </span>
-              <span className="font-body text-body-sm text-midnight-navy-muted truncate">
+              <span className="font-body text-body-sm text-midnight-navy-muted truncate capitalize">
                 {profile?.role || 'Staff'}
               </span>
             </div>
@@ -166,16 +183,24 @@ export default function AdminLayout() {
               className="relative inline-flex items-center justify-center w-9 h-9 rounded bg-surface text-on-surface-subtle border border-outline hover:bg-surface-subtle transition-colors duration-state-change"
             >
               <Bell className="w-5 h-5" aria-hidden="true" />
+              {unreadNotificationCount > 0 && (
+                <span
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-electric-blue"
+                  aria-hidden="true"
+                />
+              )}
             </button>
 
             {notificationsOpen && (
               <div
                 role="region"
                 aria-label="Recent admin notifications"
-                className="absolute right-0 top-12 w-72 bg-surface border border-outline rounded-md shadow-lg p-3 flex flex-col gap-2 z-30"
+                className="absolute right-0 top-12 w-80 bg-surface border border-outline rounded-md shadow-lg p-3 flex flex-col gap-2 z-30"
               >
                 <div className="flex items-center justify-between pb-2 border-b border-outline">
-                  <span className="font-label text-label-md text-midnight-navy">Notifications</span>
+                  <span className="font-label text-label-md text-midnight-navy">
+                    Notifications ({unreadNotificationCount} unread)
+                  </span>
                   <button
                     type="button"
                     onClick={() => setNotificationsOpen(false)}
@@ -184,7 +209,37 @@ export default function AdminLayout() {
                     Close
                   </button>
                 </div>
-                <p className="p-2 font-body text-body-sm text-slate-grey">No staff notifications available yet.</p>
+                {recentNotifications.length === 0 ? (
+                  <p className="font-body text-body-sm text-slate-grey py-2">
+                    No notifications yet.
+                  </p>
+                ) : (
+                  recentNotifications.map((notif) => (
+                    <button
+                      key={notif.id}
+                      type="button"
+                      onClick={() => {
+                        if (!notif.read) {
+                          Promise.resolve(markNotificationRead(notif.id)).catch(() => {});
+                        }
+                        setNotificationsOpen(false);
+                        navigate('/admin/complaints');
+                      }}
+                      className={`p-2 rounded text-left flex flex-col gap-0.5 transition-colors duration-state-change ${
+                        notif.read
+                          ? 'bg-cloud-white hover:bg-surface-subtle'
+                          : 'bg-electric-blue-container/40 hover:bg-electric-blue-container/70'
+                      }`}
+                    >
+                      <span className="font-body text-body-sm text-midnight-navy font-medium">
+                        {notif.title}
+                      </span>
+                      <span className="font-body text-body-sm text-slate-grey">
+                        {notif.timestamp} · {notif.detail}
+                      </span>
+                    </button>
+                  ))
+                )}
               </div>
             )}
           </div>
